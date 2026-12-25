@@ -119,8 +119,8 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
 
   return {
     update(value) {
+      if (reducedMotion) return;
       progress = clamp(value, 0, 1);
-      if (reducedMotion) draw(performance.now());
     },
     destroy() {
       cancelAnimationFrame(raf);
