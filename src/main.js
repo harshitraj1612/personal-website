@@ -26,6 +26,7 @@ function createPortraitShatter() {
   let progress = 0;
   let reduced = reduceMotion.matches;
   let tiles = [];
+  let imageReady = false;
 
   const randomFrom = (seed) => {
     let value = seed >>> 0;
@@ -77,6 +78,7 @@ function createPortraitShatter() {
     source.height = Math.max(1, Math.round(box.height * dpr));
     sourceCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sourceCtx.clearRect(0, 0, box.width, box.height);
+    sourceCtx.filter = document.documentElement.dataset.theme === 'light' ? 'brightness(0.68)' : 'none';
     const scale = Math.min(imageBox.width / image.naturalWidth, imageBox.height / image.naturalHeight);
     const drawWidth = image.naturalWidth * scale;
     const drawHeight = image.naturalHeight * scale;
@@ -91,11 +93,17 @@ function createPortraitShatter() {
       drawWidth,
       drawHeight,
     );
+    sourceCtx.filter = 'none';
 
   };
 
   const render = () => {
     ctx.clearRect(0, 0, width, height);
+    if (!imageReady) {
+      canvas.classList.remove('is-active');
+      figure.classList.add('is-loading');
+      return;
+    }
     if (reduced || progress <= 0.0001) {
       canvas.classList.remove('is-active');
       figure.classList.remove('shatter-hidden');
@@ -148,10 +156,24 @@ function createPortraitShatter() {
     render();
   };
 
-  image.decode().catch(() => {}).finally(() => {
+  const markImageReady = () => {
+    if (imageReady || !image.naturalWidth) return;
+    imageReady = true;
+    figure.classList.remove('is-loading');
     resize();
-    update(0);
-  });
+    update(progress);
+  };
+
+  image.addEventListener('load', markImageReady, { once: true });
+  image.addEventListener('error', () => {
+    figure.classList.add('is-loading');
+  }, { once: true });
+  // Allocate and clear the overlay immediately; image decode then paints the portrait
+  // whether the file came from cache or finished loading after this module started.
+  resize();
+  if (image.complete && image.naturalWidth) {
+    image.decode().then(markImageReady).catch(markImageReady);
+  }
   window.addEventListener('resize', onResize, { passive: true });
   reduceMotion.addEventListener?.('change', onMotionChange);
 

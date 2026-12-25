@@ -51,10 +51,11 @@ html.todark::view-transition-new(root) { z-index: 1; }
 section { border-color: var(--line); background: transparent; }
 
 #background-canvas {
-  position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none;
+  position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none; background: transparent;
 }
-#portrait-tiles { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
+#portrait-tiles { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; background: transparent; }
 #portrait-tiles.is-active { display: block; }
+.portrait.is-loading { visibility: hidden; }
 .portrait.shatter-hidden { visibility: hidden; }
 .cursor-ring, .scroll-progress, .particle-field { display: none !important; }
 
@@ -71,11 +72,11 @@ section { border-color: var(--line); background: transparent; }
 .hero > div, .hero .eyebrow, .hero .hello, .hero h1, .hero .role,
 .hero .intro, .hero .actions, .hero .stats, .portrait { animation: none; }
 
-.portrait { border-color: var(--card-border); background: var(--card); box-shadow: none; transform: none; }
+.portrait { border-color: var(--card-border); background: transparent; box-shadow: none; transform: none; }
+.portrait-inner { background: transparent; }
 .portrait:hover { transform: none; box-shadow: none; }
 .portrait-inner img { filter: none; object-fit: contain; object-position: center; }
-:root[data-theme="light"] .portrait { background: rgba(17, 17, 17, .9); }
-:root[data-theme="light"] .portrait-inner { background: transparent; }
+:root[data-theme="light"] .portrait-inner img { filter: brightness(.68); }
 .hero .hello { color: var(--secondary); }
 :root[data-theme="light"] .hero:after { display: none; }
 :root[data-theme="light"] .portrait figcaption { color: var(--red); background: #ffffff; }
