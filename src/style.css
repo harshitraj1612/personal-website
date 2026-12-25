@@ -61,6 +61,7 @@ h2 { color: #f3f0e9; }
 .about-copy, .project p, .contact p { color: #d0c8d6; }
 .quote { border-color: var(--magenta); }
 .fact { border-color: #51366c; }
+.facts { overflow-x: clip; }
 .fact span:last-child { color: #e5d8f2; }
 .projects { perspective: 1000px; transform-style: preserve-3d; }
 .project {
