@@ -1,19 +1,22 @@
 export const BACKGROUND_SETTINGS = Object.freeze({
-  petals: 7,
   maxDpr: 1.5,
   fps: 30,
   desktopStars: 180,
   mobileStars: 70,
-  lightViolet: '#7656a8',
-  darkViolet: '#4b2a7a',
-  darkRed: '#8b0f26',
+  desktopRoseHeight: 0.8,
+  desktopRoseWidth: 0.7,
+  mobileRoseHeight: 0.65,
+  mobileRoseWidth: 0.9,
+  symbols: '+_=;0123456789',
 });
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const hexRgb = (hex) => [1, 3, 5].map((index) => Number.parseInt(hex.slice(index, index + 2), 16));
 const rgbMix = (from, to, amount) => from.map((value, index) => Math.round(value + (to[index] - value) * amount));
-const rgbString = (rgb) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]})`;
 const rgbaString = (rgb, alpha) => `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+
+const DARK_ROSE = ['#ff6b81', '#8c0c22', '#c8102e', '#2fa84f', '#8be59a', '#3fbf62'].map(hexRgb);
+const LIGHT_ROSE = ['#c94a5d', '#68091a', '#a20d27', '#1e7135', '#6fac7b', '#2d8a48'].map(hexRgb);
 
 function makeStarSprite(color, kind) {
   const canvas = document.createElement('canvas');
@@ -50,10 +53,64 @@ function makeStarSprite(color, kind) {
   return canvas;
 }
 
-export function createFlower(canvas, { reducedMotion = false } = {}) {
-  const ctx = canvas?.getContext('2d', { alpha: true });
-  if (!ctx) return { update() {}, setTheme() {}, setReducedMotion() {}, destroy() {} };
+function createRosePoints() {
+  const symbols = BACKGROUND_SETTINGS.symbols;
+  const randomSymbol = () => symbols[Math.floor(Math.random() * symbols.length)];
+  const points = [];
+  const add = (X, Y, Z, color) => points.push({ X, Y, Z, color, symbol: randomSymbol() });
 
+  [[3, 0.16, 0.95], [3, 0.28, 0.98], [4, 0.4, 0.94], [4, 0.52, 0.86], [5, 0.64, 0.72], [5, 0.78, 0.52]].forEach(([count, radius, height], ring) => {
+    for (let petal = 0; petal < count; petal += 1) {
+      for (let along = 0; along <= 10; along += 1) {
+        for (let across = -8; across <= 8; across += 1) {
+          const u = along / 10;
+          const v = across / 8;
+          const edge = along === 10 || (Math.abs(across) === 8 && along > 3);
+          if (!edge && (along + across) % 2) continue;
+          const angle = (petal * Math.PI * 2) / count + ring * 0.9 + v * 3.8 / count * (0.35 + 0.65 * Math.sin(u * 2));
+          const rr = radius * Math.pow(Math.sin(u * 1.57), 0.6) + (ring > 3 ? Math.pow(u, 5) * 0.14 : 0);
+          const y = height * Math.pow(u, 1.2) * (1 - 0.3 * v * v * u * u) - (ring > 4 ? Math.pow(u, 6) * 0.08 : 0);
+          add(rr * Math.cos(angle), y, rr * Math.sin(angle), edge ? 0 : ring < 3 ? 1 : 2);
+        }
+      }
+    }
+  });
+
+  for (let y = 0; y > -1.9; y -= 0.035) {
+    for (let side = 0; side < 4; side += 1) {
+      const angle = side * 1.57 + y * 3;
+      add(0.035 * Math.cos(angle) + 0.08 * Math.sin(y * 2), y, 0.035 * Math.sin(angle), 3);
+    }
+  }
+
+  for (let sepal = 0; sepal < 5; sepal += 1) {
+    for (let u = 0; u < 1; u += 0.08) {
+      const angle = sepal * 1.257;
+      add(u * 0.45 * Math.cos(angle), 0.05 - u * u * 0.3, u * 0.45 * Math.sin(angle), 5);
+    }
+  }
+
+  [[-0.7, 1, 0], [-1.15, -1, 0.5]].forEach(([startY, direction, depth]) => {
+    for (let u = 0; u <= 1; u += 0.06) {
+      for (let v = -1; v <= 1; v += 0.2) {
+        const width = 0.3 * Math.sin(u * Math.PI);
+        add(
+          direction * u * 0.75 + 0.08 * Math.sin(startY * 2),
+          startY + u * 0.25 + v * width * 0.7,
+          depth * u + v * width * 0.3,
+          Math.abs(v) < 0.1 ? 4 : 3,
+        );
+      }
+    }
+  });
+  return points;
+}
+
+export function createBackground(canvas, { reducedMotion = false } = {}) {
+  const ctx = canvas?.getContext('2d', { alpha: true });
+  if (!ctx) return { setTheme() {}, setReducedMotion() {}, destroy() {} };
+
+  const rosePoints = createRosePoints();
   const darkStarColors = ['#ffffff', '#d9b3ff', '#ff5a6e'].map(hexRgb);
   const lightStarColors = ['#7656a8', '#7656a8', '#9b0d22'].map(hexRgb);
   const starKinds = ['dot', 'spark', 'glow'];
@@ -63,11 +120,12 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
   };
 
   const random = () => Math.random();
-  const pointerlessCenter = { x: innerWidth / 2, y: innerHeight / 2 };
   let width = innerWidth;
   let height = innerHeight;
+  let centerX = width / 2;
+  let centerY = height / 2;
   let dpr = 1;
-  let progress = 0;
+  let scale = 1;
   let raf = 0;
   let lastDraw = 0;
   let lastTime = 0;
@@ -99,77 +157,65 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
   const resize = () => {
     width = innerWidth;
     height = innerHeight;
+    centerX = width / 2;
+    centerY = height / 2;
     dpr = Math.min(devicePixelRatio || 1, BACKGROUND_SETTINGS.maxDpr);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    pointerlessCenter.x = width / 2;
-    pointerlessCenter.y = height / 2;
+
+    const mobile = matchMedia('(max-width: 760px)').matches;
+    const maxHeight = height * (mobile ? BACKGROUND_SETTINGS.mobileRoseHeight : BACKGROUND_SETTINGS.desktopRoseHeight);
+    const maxWidth = width * (mobile ? BACKGROUND_SETTINGS.mobileRoseWidth : BACKGROUND_SETTINGS.desktopRoseWidth);
+    scale = Math.min(maxHeight / 3, maxWidth / 2.4);
     seedStars();
     if (reduced) draw(performance.now(), 0);
   };
 
   const themeBlendAt = (now) => {
     if (reduced || !themeStarted) return mix;
-    const amount = clamp((now - themeStarted) / 1200, 0, 1);
+    const amount = clamp((now - themeStarted) / 2000, 0, 1);
     const eased = amount * amount * (3 - 2 * amount);
     mix = themeFrom + (themeTo - themeFrom) * eased;
     if (amount >= 1) themeStarted = 0;
     return mix;
   };
 
-  const drawFlower = (now, blend) => {
-    const darkViolet = hexRgb(BACKGROUND_SETTINGS.darkViolet);
-    const lightViolet = hexRgb(BACKGROUND_SETTINGS.lightViolet);
-    const violet = rgbMix(darkViolet, lightViolet, blend);
-    const darkRed = hexRgb(BACKGROUND_SETTINGS.darkRed);
-    const flowerAlpha = 0.34 + (0.14 - 0.34) * blend;
-    const radius = Math.min(width, height) * 0.19;
-    const openness = 0.84 + progress * 0.11;
-    const breathe = reduced ? 1 : 1 + Math.sin(now / 6500) * 0.025;
-    const rotation = reduced ? 0 : now * 0.000018;
+  const drawRose = (now, blend) => {
+    const rotation = reduced ? 0 : now / 2500;
+    const cos = Math.cos(rotation);
+    const sin = Math.sin(rotation);
+    const fontSize = Math.max(8, scale / 17);
+    const roseOpacity = 0.55 + (0.4 - 0.55) * blend;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `bold ${fontSize}px monospace`;
 
-    ctx.save();
-    ctx.translate(pointerlessCenter.x, pointerlessCenter.y);
-    ctx.rotate(rotation);
-    ctx.scale(breathe, breathe);
+    const projected = rosePoints.map((point) => ({
+      point,
+      x: point.X * cos - point.Z * sin,
+      z: point.X * sin + point.Z * cos,
+    })).sort((a, b) => a.z - b.z);
 
-    for (let petal = 0; petal < BACKGROUND_SETTINGS.petals; petal += 1) {
-      const angle = (petal * Math.PI * 2) / BACKGROUND_SETTINGS.petals;
-      const reach = radius * openness;
-      const side = radius * 0.46;
-      ctx.save();
-      ctx.rotate(angle);
-      ctx.beginPath();
-      ctx.moveTo(-side * 0.28, radius * 0.08);
-      ctx.bezierCurveTo(-side * 0.55, -radius * 0.12, -side * 0.54, -reach * 0.68, 0, -reach);
-      ctx.bezierCurveTo(side * 0.54, -reach * 0.68, side * 0.55, -radius * 0.12, side * 0.28, radius * 0.08);
-      ctx.bezierCurveTo(side * 0.16, radius * 0.4, -side * 0.16, radius * 0.4, -side * 0.28, radius * 0.08);
-      ctx.fillStyle = rgbaString(violet, flowerAlpha);
-      ctx.strokeStyle = rgbaString(violet, flowerAlpha * 1.4);
-      ctx.lineWidth = 1.1;
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+    for (const item of projected) {
+      const y = item.point.Y + item.z * 0.22;
+      const perspective = 1 + item.z * 0.08;
+      const darkColor = DARK_ROSE[item.point.color];
+      const lightColor = LIGHT_ROSE[item.point.color];
+      const color = rgbMix(darkColor, lightColor, blend);
+      ctx.globalAlpha = roseOpacity * clamp(0.68 + item.z * 0.38, 0.25, 1);
+      ctx.fillStyle = rgbaString(color, 1);
+      ctx.fillText(item.point.symbol, centerX + item.x * scale * perspective, centerY - (y + 0.4) * scale * perspective);
     }
-
-    const coreAlpha = 0.06 * (1 - blend);
-    if (coreAlpha > 0.002) {
-      ctx.fillStyle = rgbaString(darkRed, coreAlpha);
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.18, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
   };
 
-  const drawStars = (now, dt, blend) => {
+  const drawStars = (now, dtSeconds, blend) => {
     for (const star of stars) {
       if (!reduced) {
-        star.y += star.speed * dt;
-        star.x += (star.drift + Math.sin(now * 0.00025 + star.phase) * 1.5) * dt;
+        star.y += star.speed * dtSeconds;
+        star.x += (star.drift + Math.sin(now * 0.00025 + star.phase) * 1.5) * dtSeconds;
         if (star.y > height + 8) {
           star.y = -4 - random() * 48;
           star.x = random() * width;
@@ -201,8 +247,9 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
   function draw(now, dtSeconds = 0) {
     ctx.clearRect(0, 0, width, height);
     const blend = themeBlendAt(now);
-    drawFlower(now, blend);
+    drawRose(now, blend);
     drawStars(now, dtSeconds, blend);
+    ctx.globalAlpha = 1;
   }
 
   const frame = (now) => {
@@ -241,9 +288,6 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
   else start();
 
   return {
-    update(value) {
-      progress = clamp(value, 0, 1);
-    },
     setTheme(theme) {
       const target = theme === 'light' ? 1 : 0;
       if (reduced) {

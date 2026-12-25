@@ -1,10 +1,10 @@
 import './style.css';
-import { createFlower } from './flower.js';
+import { createBackground } from './background.js';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const flower = createFlower(document.querySelector('#flower-canvas'), { reducedMotion: reduceMotion.matches });
+const background = createBackground(document.querySelector('#flower-canvas'), { reducedMotion: reduceMotion.matches });
 
 function createPortraitShatter() {
   const canvas = document.querySelector('#portrait-tiles');
@@ -215,7 +215,7 @@ function createThemeToggle() {
   const applyTheme = (next) => {
     root.dataset.theme = next;
     syncButton();
-    flower.setTheme(next);
+    background.setTheme(next);
     portrait.refreshTheme();
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) themeColor.content = next === 'dark' ? '#000000' : '#fdf9f3';
@@ -272,7 +272,6 @@ let scrollFrame = 0;
 const updateScrollEffects = () => {
   const heroTop = document.querySelector('#home').getBoundingClientRect().top;
   const progress = clamp(-heroTop / Math.max(innerHeight * 0.9, 1), 0, 1);
-  flower.update(progress);
   portrait.update(progress);
 };
 
@@ -300,7 +299,7 @@ if (reduceMotion.matches || !('IntersectionObserver' in window)) {
 }
 
 reduceMotion.addEventListener?.('change', ({ matches }) => {
-  flower.setReducedMotion(matches);
+  background.setReducedMotion(matches);
   portrait.setReducedMotion(matches);
   if (matches) revealAll();
 });

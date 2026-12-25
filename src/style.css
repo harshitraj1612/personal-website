@@ -9,7 +9,12 @@
   --secondary: #d8d0e2;
   --red-hover: #760817;
   --card-border: #a30f26;
-  --card-hover: #191919;
+  --panel-bg: rgba(17, 17, 17, .35);
+  --panel-hover: rgba(25, 25, 25, .35);
+  --panel-border: rgba(163, 15, 38, .25);
+  --nav-bg: rgba(0, 0, 0, .5);
+  --name-bg: rgba(163, 15, 38, .45);
+  --line: rgba(163, 15, 38, .25);
   --text-shadow: transparent;
   color-scheme: dark;
 }
@@ -24,7 +29,12 @@
   --red-light: #9b0d22;
   --red-hover: #760817;
   --card-border: #e6dccd;
-  --card-hover: #fffefa;
+  --panel-bg: rgba(255, 255, 255, .35);
+  --panel-hover: rgba(255, 255, 255, .42);
+  --panel-border: rgba(155, 13, 34, .25);
+  --nav-bg: rgba(253, 249, 243, .5);
+  --name-bg: rgba(248, 227, 225, .45);
+  --line: rgba(155, 13, 34, .25);
   --text-shadow: transparent;
   color-scheme: light;
 }
@@ -37,14 +47,12 @@ body::before { display: none; }
 html.todark::view-transition-old(root) { z-index: 2; }
 html.todark::view-transition-new(root) { z-index: 1; }
 .top, main, footer { position: relative; z-index: 2; }
-.top { z-index: 6; border-color: var(--red); }
-section { border-color: var(--red); }
+.top { z-index: 6; border-color: var(--line); background: var(--nav-bg); }
+section { border-color: var(--line); background: transparent; }
 
 #flower-canvas {
   position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none;
-  opacity: .68;
 }
-:root[data-theme="light"] #flower-canvas { opacity: .85; }
 #portrait-tiles { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
 #portrait-tiles.is-active { display: block; }
 .portrait.shatter-hidden { visibility: hidden; }
@@ -53,11 +61,11 @@ section { border-color: var(--red); }
 .hero:after { color: transparent; -webkit-text-stroke-color: #a30f2620; animation: none; }
 .hero h1 { color: var(--name); }
 .hero h1 > span {
-  display: inline-block; color: var(--name); background: var(--red);
+  display: inline-block; color: var(--name); background: var(--name-bg);
   padding: 6px 14px 11px 11px; margin-top: 12px;
 }
 .hero h1 span .name-letter { color: var(--name); background: none; padding: 0; margin: 0; }
-:root[data-theme="light"] .hero h1 > span { background: #f8e3e1; border-radius: 8px; padding: 4px 18px; }
+:root[data-theme="light"] .hero h1 > span { border-radius: 8px; padding: 4px 18px; }
 .hero .role, .hero .eyebrow, .stat span, .brand, .portrait figcaption,
 .fact span:first-child, .contact-card small, .tags span, footer { color: var(--red-light); }
 .hero > div, .hero .eyebrow, .hero .hello, .hero h1, .hero .role,
@@ -77,28 +85,28 @@ h2, .project h3 { color: var(--heading); }
 body, p, .about-copy, .project p, .contact p, .hero .intro,
 .fact span:last-child { color: var(--text); }
 .about-copy p, .project p, .contact p, .hero .intro { text-shadow: none; }
-.quote { border-color: var(--red); }
-.facts, .fact, .tags span { border-color: var(--red); }
+.quote { border-color: var(--line); }
+.facts, .fact, .tags span { border-color: var(--line); }
 .projects { perspective: none; transform-style: flat; }
 .project {
-  overflow: hidden; transform: none; transform-style: flat; border-color: var(--red);
-  background: var(--card); box-shadow: none;
+  overflow: hidden; transform: none; transform-style: flat; border-color: var(--panel-border);
+  background: var(--panel-bg); box-shadow: none;
 }
 .project::before { content: none; }
-.project:hover { border-color: var(--red-light); background: var(--card-hover); box-shadow: none; transform: none; }
+.project:hover { border-color: var(--panel-border); background: var(--panel-hover); box-shadow: none; transform: none; }
 .button { color: #fff; background: var(--red); border-color: var(--red); }
 .button.secondary { color: var(--red-light); background: var(--card); border-color: var(--red); }
 .button:hover { color: #fff; background: var(--red-hover); border-color: var(--red-light); box-shadow: none; transform: none; }
-.contact { background: var(--card); }
-.contact-card { color: var(--red-light); background: var(--card); border-color: var(--card-border); box-shadow: none; }
-.contact-card:hover { color: #fff; background: var(--red); border-color: var(--red-light); box-shadow: none; transform: none; }
-.contact-icon { color: var(--red-light); border-color: var(--red); }
+.contact { background: transparent; }
+.contact-card { color: var(--red-light); background: var(--panel-bg); border-color: var(--panel-border); box-shadow: none; }
+.contact-card:hover { color: var(--red-light); background: var(--panel-hover); border-color: var(--panel-border); box-shadow: none; transform: none; }
+.contact-icon { color: var(--red-light); border-color: var(--line); }
 .nav a, .socials a, footer a { color: var(--red-light); }
-.nav a::after { background: var(--red); }
+.nav a::after { background: var(--line); }
 .nav a:hover, .nav a.is-current, .socials a:hover, footer a:hover { color: #fff; }
 .status { color: var(--red-light); }
 .status i { background: var(--red); box-shadow: none; }
-.section-head, .section-num, footer { border-color: var(--red); }
+.section-head, .section-num, footer { border-color: var(--line); }
 :focus-visible { outline: 2px solid var(--red-light); outline-offset: 4px; }
 
 .theme-toggle {
@@ -121,20 +129,17 @@ body, p, .about-copy, .project p, .contact p, .hero .intro,
 :root[data-theme="light"] .nav a:hover,
 :root[data-theme="light"] .socials a:hover,
 :root[data-theme="light"] footer a:hover { color: var(--text); }
-:root[data-theme="light"] .contact-card:hover { background: var(--red); }
-:root[data-theme="light"] section#about,
-:root[data-theme="light"] section#work,
-:root[data-theme="light"] section#contact { background: #f7f0e6; }
+:root[data-theme="light"] .contact-card:hover { background: var(--panel-hover); }
 :root[data-theme="light"] .portrait-inner::after { background: none; }
-:root[data-theme="light"] .project { border-color: var(--card-border); background: var(--card); box-shadow: none; }
-:root[data-theme="light"] .project:hover { background: var(--card-hover); box-shadow: none; }
+:root[data-theme="light"] .project { border-color: var(--panel-border); background: var(--panel-bg); box-shadow: none; }
+:root[data-theme="light"] .project:hover { background: var(--panel-hover); box-shadow: none; }
 :root[data-theme="light"] .fact span:last-child { color: var(--secondary); }
 
 main section {
-  opacity: 0; transform: translateY(22px);
-  transition: opacity .68s ease, transform .68s cubic-bezier(.2,.7,.25,1);
+  transform: translateY(22px);
+  transition: transform .68s cubic-bezier(.2,.7,.25,1);
 }
-main section.is-visible { opacity: 1; transform: translateY(0); }
+main section.is-visible { transform: translateY(0); }
 
 @media (max-width: 760px) {
   .top { gap: 8px; }
@@ -154,5 +159,5 @@ main section.is-visible { opacity: 1; transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  main section { opacity: 1 !important; transform: none !important; }
+  main section { transform: none !important; }
 }
