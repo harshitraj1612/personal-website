@@ -51,6 +51,7 @@ body::before { display: none; }
 .eyebrow, .section-num, .project .label { color: var(--lilac); }
 .hero h1 span { background: linear-gradient(135deg, #8a12f0, #f54bff); }
 .hero h1 .name-letter { display: inline-block; will-change: transform, opacity; }
+.hero h1 span .name-letter { background: transparent; padding: 0; margin: 0; }
 .heading-word { display: inline-block; padding-right: .2em; will-change: transform, opacity; }
 h2 { color: #f3f0e9; }
 .reading-word { color: #b9a9c7; background: linear-gradient(90deg, #11100f00, #11100f00); }
