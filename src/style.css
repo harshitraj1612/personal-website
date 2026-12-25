@@ -85,7 +85,7 @@ h2, .project h3 { color: var(--heading); }
 body, p, .about-copy, .project p, .contact p, .hero .intro,
 .fact span:last-child { color: var(--text); }
 .about-copy p, .project p, .contact p, .hero .intro { text-shadow: none; }
-.quote { border-color: var(--line); }
+.quote { color: var(--text); border-color: var(--line); }
 .facts, .fact, .tags span { border-color: var(--line); }
 .projects { perspective: none; transform-style: flat; }
 .project {
