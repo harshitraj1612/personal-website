@@ -25,7 +25,8 @@ section { border-color: var(--red); }
 .hero:after { color: transparent; -webkit-text-stroke-color: #a30f2620; animation: none; }
 .hero h1 { color: #fff; }
 .hero h1 > span {
-  color: #fff; background: none; padding: 0; margin: 0;
+  display: inline-block; color: #fff; background: var(--red);
+  padding: 6px 14px 11px 11px; margin-top: 12px;
 }
 .hero h1 span .name-letter { color: #fff; background: none; padding: 0; margin: 0; }
 .hero .role, .hero .eyebrow, .stat span, .brand, .portrait figcaption,
