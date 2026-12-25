@@ -1,4 +1,4 @@
-# On Me
+# profile
 
 A responsive personal introduction site with a scroll-reactive seven-point flower, GSAP motion, and a reversible portrait tile transition.
 
