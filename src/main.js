@@ -27,6 +27,7 @@ function createPortraitShatter() {
   let reduced = reduceMotion.matches;
   let tiles = [];
   let imageReady = false;
+  let decodeRequested = false;
 
   const randomFrom = (seed) => {
     let value = seed >>> 0;
@@ -163,17 +164,26 @@ function createPortraitShatter() {
     resize();
     update(progress);
   };
+  const decodeImage = () => {
+    if (decodeRequested || !image.complete || !image.naturalWidth) return;
+    decodeRequested = true;
+    if (typeof image.decode !== 'function') {
+      markImageReady();
+      return;
+    }
+    image.decode().then(markImageReady).catch(() => {
+      if (image.complete && image.naturalWidth) requestAnimationFrame(markImageReady);
+    });
+  };
 
-  image.addEventListener('load', markImageReady, { once: true });
+  image.addEventListener('load', decodeImage, { once: true });
   image.addEventListener('error', () => {
     figure.classList.add('is-loading');
   }, { once: true });
   // Allocate and clear the overlay immediately; image decode then paints the portrait
   // whether the file came from cache or finished loading after this module started.
   resize();
-  if (image.complete && image.naturalWidth) {
-    image.decode().then(markImageReady).catch(markImageReady);
-  }
+  decodeImage();
   window.addEventListener('resize', onResize, { passive: true });
   reduceMotion.addEventListener?.('change', onMotionChange);
 
