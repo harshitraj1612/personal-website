@@ -98,6 +98,9 @@ body, p, .about-copy, .project p, .contact p, .hero .intro,
 }
 .project::before { content: none; }
 .project:hover { border-color: var(--panel-border); background: var(--panel-hover); box-shadow: none; transform: none; }
+.project .project-link { display: inline-block; margin-top: 14px; color: var(--red-light); font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.project .project-link:hover { color: var(--red-hover); }
+.project .project-link:focus-visible { outline: 2px solid var(--red-light); outline-offset: 4px; }
 .button { color: #fff; background: var(--red); border-color: var(--red); }
 .button.secondary { color: var(--red-light); background: var(--card); border-color: var(--red); }
 .button:hover { color: #fff; background: var(--red-hover); border-color: var(--red-light); box-shadow: none; transform: none; }
