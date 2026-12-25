@@ -1,22 +1,33 @@
 :root {
   --red: #a30f26;
   --red-light: #ff5a6e;
-  --page: #0c0a0f;
-  --card: #17131b;
+  --page: #140f1f;
+  --card: #1e172b;
   --text: #f2eef7;
+  --heading: #f2eef7;
   --name: #ffffff;
+  --secondary: #d8d0e2;
+  --red-hover: #760817;
+  --card-border: #a30f26;
+  --card-shadow: 12px 12px 0 #a30f2620;
   --card-hover: #241a31;
-  --text-shadow: #0c0a0f;
+  --text-shadow: #140f1f;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --page: #fbf8f2;
-  --card: #fffefa;
-  --text: #1c1524;
-  --name: #1c1524;
-  --red-light: #a30f26;
-  --card-hover: #f4efe6;
-  --text-shadow: #fbf8f2;
+  --page: #fdf9f3;
+  --card: #ffffff;
+  --text: #30283a;
+  --heading: #17101f;
+  --name: #1a1018;
+  --secondary: #5b5266;
+  --red: #9b0d22;
+  --red-light: #9b0d22;
+  --red-hover: #760817;
+  --card-border: #e6dccd;
+  --card-shadow: 0 6px 20px rgba(28, 21, 36, 0.08);
+  --card-hover: #fffefa;
+  --text-shadow: transparent;
   color-scheme: light;
 }
 
@@ -31,7 +42,7 @@ section { border-color: var(--red); }
   position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none;
   opacity: .68;
 }
-:root[data-theme="light"] #flower-canvas { opacity: .22; }
+:root[data-theme="light"] #flower-canvas { opacity: .85; }
 #portrait-tiles { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
 #portrait-tiles.is-active { display: block; }
 .portrait.shatter-hidden { visibility: hidden; }
@@ -44,22 +55,25 @@ section { border-color: var(--red); }
   padding: 6px 14px 11px 11px; margin-top: 12px;
 }
 .hero h1 span .name-letter { color: var(--name); background: none; padding: 0; margin: 0; }
-:root[data-theme="light"] .hero h1 > span { background: transparent; }
+:root[data-theme="light"] .hero h1 > span { background: #f8e3e1; border-radius: 8px; padding: 4px 18px; }
 .hero .role, .hero .eyebrow, .stat span, .brand, .portrait figcaption,
 .fact span:first-child, .contact-card small, .tags span, footer { color: var(--red-light); }
 .hero > div, .hero .eyebrow, .hero .hello, .hero h1, .hero .role,
 .hero .intro, .hero .actions, .hero .stats, .portrait { animation: none; }
 
 .portrait {
-  border-color: var(--red); background: var(--card); box-shadow: 12px 12px 0 #a30f2620;
+  border-color: var(--card-border); background: var(--card); box-shadow: var(--card-shadow);
 }
 .portrait { transform: none; }
-.portrait:hover { transform: none; box-shadow: 12px 12px 0 #a30f2620; }
+.portrait:hover { transform: none; box-shadow: var(--card-shadow); }
 .portrait-inner img { filter: saturate(.88) contrast(1.05); }
+.hero .hello { color: var(--secondary); }
+:root[data-theme="light"] .hero:after { display: none; }
+:root[data-theme="light"] .portrait figcaption { color: var(--red); background: #ffffff; }
 .about-aside { min-width: 0; }
 .eyebrow, .section-num, .project .label, .stat strong { color: var(--red-light); }
 .heading-word { display: inline-block; padding-right: .2em; }
-h2 { color: var(--text); }
+h2, .project h3 { color: var(--heading); }
 .reading-word { color: var(--text); background: none; }
 body, p, .about-copy, .project p, .contact p, .hero .intro,
 .fact span:last-child { color: var(--text); }
@@ -80,10 +94,10 @@ body, p, .about-copy, .project p, .contact p, .hero .intro,
   transition: background-color .2s ease, border-color .2s ease;
 }
 .button.secondary { color: var(--red-light); background: var(--card); border-color: var(--red); }
-.button:hover { color: #fff; background: #8c0d20; border-color: #ff5a6e; box-shadow: none; transform: none; }
+.button:hover { color: #fff; background: var(--red-hover); border-color: var(--red-light); box-shadow: none; transform: none; }
 .contact { background: var(--card); }
-.contact-card { color: var(--red-light); background: var(--card); border-color: var(--red); }
-.contact-card:hover { color: #fff; border-color: var(--red-light); box-shadow: none; transform: none; }
+.contact-card { color: var(--red-light); background: var(--card); border-color: var(--card-border); box-shadow: var(--card-shadow); }
+.contact-card:hover { color: #fff; background: var(--red); border-color: var(--red-light); box-shadow: var(--card-shadow); transform: none; }
 .contact-icon { color: var(--red-light); border-color: var(--red); }
 .nav a, .socials a, footer a { color: var(--red-light); transition: color .2s ease; }
 .nav a::after { background: var(--red); }
@@ -113,6 +127,20 @@ body, p, .about-copy, .project p, .contact p, .hero .intro,
 :root[data-theme="light"] .socials a:hover,
 :root[data-theme="light"] footer a:hover { color: var(--text); }
 :root[data-theme="light"] .contact-card:hover { background: var(--red); }
+:root[data-theme="light"] section#about,
+:root[data-theme="light"] section#work,
+:root[data-theme="light"] section#contact { background: #f7f0e6; }
+:root[data-theme="light"] .portrait-inner::after { background: none; }
+:root[data-theme="light"] .about-copy p,
+:root[data-theme="light"] .project p,
+:root[data-theme="light"] .contact p,
+:root[data-theme="light"] .hero .intro { text-shadow: none; }
+:root[data-theme="light"] .project {
+  border-color: var(--card-border); background: var(--card); box-shadow: var(--card-shadow);
+}
+:root[data-theme="light"] .project:hover { background: var(--card-hover); }
+:root[data-theme="light"] .project:hover { box-shadow: var(--card-shadow); }
+:root[data-theme="light"] .fact span:last-child { color: var(--secondary); }
 
 ::view-transition-group(root) { animation-duration: 2s; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

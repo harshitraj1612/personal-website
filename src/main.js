@@ -24,7 +24,7 @@ function setupThemeToggle() {
     root.dataset.theme = theme;
     syncButton();
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = theme === 'dark' ? '#0c0a0f' : '#fbf8f2';
+    if (themeColor) themeColor.content = theme === 'dark' ? '#140f1f' : '#fdf9f3';
     try { localStorage.setItem('on-me-theme', theme); } catch {}
   };
   const polygonAt = (x, y, radius, phase = 0) => {
@@ -49,16 +49,27 @@ function setupThemeToggle() {
     try {
       await transition.ready;
       if (reduceMotion.matches) {
-        document.documentElement.animate([{ opacity: 0.4 }, { opacity: 1 }], {
+        const animation = document.documentElement.animate([{ opacity: 0.4 }, { opacity: 1 }], {
           pseudoElement: '::view-transition-new(root)', duration, easing: 'ease-out', fill: 'both',
         });
+        await animation.finished.catch(() => {});
+        animation.cancel();
       } else {
-        document.documentElement.animate([
-          { clipPath: polygonAt(x, y, 0, 0) },
-          { clipPath: polygonAt(x, y, reach, Math.PI / 2) },
-        ], {
-          pseudoElement: '::view-transition-new(root)', duration, easing: 'ease-in-out', fill: 'both',
+        const mask = theme === 'light' ? '::view-transition-new(root)' : '::view-transition-old(root)';
+        const frames = theme === 'light'
+          ? [
+              { clipPath: polygonAt(x, y, 0, 0), filter: 'drop-shadow(0 0 18px #f3c9c9)' },
+              { clipPath: polygonAt(x, y, reach, Math.PI / 2), filter: 'drop-shadow(0 0 0 transparent)' },
+            ]
+          : [
+              { clipPath: polygonAt(x, y, reach, Math.PI / 2), filter: 'drop-shadow(0 0 0 transparent)' },
+              { clipPath: polygonAt(x, y, 0, 0), filter: 'drop-shadow(0 0 18px #8b0f26)' },
+            ];
+        const animation = document.documentElement.animate(frames, {
+          pseudoElement: mask, duration, easing: 'ease-in-out', fill: 'both',
         });
+        await animation.finished.catch(() => {});
+        animation.cancel();
       }
     } catch {
       root.classList.add('theme-fallback');
@@ -161,21 +172,22 @@ function createPortraitShatter() {
     const sy = (photo.naturalHeight - sh) * 0.42;
     sourceCtx.drawImage(photo, sx, sy, sw, sh, imageBox.left - box.left, imageBox.top - box.top, imageBox.width, imageBox.height);
 
-    sourceCtx.fillStyle = '#100e0df0';
+    const isLight = document.documentElement.dataset.theme === 'light';
+    sourceCtx.fillStyle = isLight ? '#ffffff' : '#100e0df0';
     sourceCtx.fillRect(captionBox.left - box.left, captionBox.top - box.top, captionBox.width, captionBox.height);
     sourceCtx.font = getComputedStyle(figure.querySelector('figcaption')).font;
     sourceCtx.textBaseline = 'middle';
-    sourceCtx.fillStyle = '#ff5a6e';
+    sourceCtx.fillStyle = isLight ? '#9b0d22' : '#ff5a6e';
     const caption = figure.querySelector('figcaption');
     const dot = caption.querySelector('span');
     const captionText = caption.firstChild?.textContent?.trim() || 'Ideas into code · curiosity into motion';
     sourceCtx.fillText(captionText, captionBox.left - box.left + 10, captionBox.top - box.top + captionBox.height / 2);
     if (dot) {
-      sourceCtx.fillStyle = '#a30f26';
+      sourceCtx.fillStyle = isLight ? '#9b0d22' : '#a30f26';
       sourceCtx.fillText(dot.textContent.trim(), captionBox.right - box.left - 15, captionBox.top - box.top + captionBox.height / 2);
     }
 
-    sourceCtx.strokeStyle = '#a30f26';
+    sourceCtx.strokeStyle = isLight ? '#e6dccd' : '#a30f26';
     sourceCtx.lineWidth = 1;
     sourceCtx.strokeRect(0.5, 0.5, box.width - 1, box.height - 1);
     return box;

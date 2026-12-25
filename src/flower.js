@@ -22,7 +22,6 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
   let raf = 0;
   let previous = performance.now();
   const started = previous;
-  const ripples = [];
 
   const resize = () => {
     width = innerWidth;
@@ -44,13 +43,38 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
     pointer.ty = event.clientY;
   };
 
-  const onPointerDown = (event) => {
-    if (reducedMotion) return;
-    pointer.tx = event.clientX;
-    pointer.ty = event.clientY;
-    ripples.push({ x: event.clientX, y: event.clientY, radius: 0, life: 1 });
-    if (ripples.length > 4) ripples.shift();
-  };
+
+  function drawWaves(now, isLight) {
+    const palette = isLight ? ['#c9b8e6', '#f3c9c9'] : ['#4b2a7a', '#8b0f26'];
+    const motion = reducedMotion ? 0 : now - started;
+    const cursorX = (pointer.x - center.x) * 0.055;
+    const cursorY = (pointer.y - center.y) * 0.055;
+    const scrollY = progress * height * 0.035;
+    const waves = [
+      { x: -0.13, y: -0.08, period: 23000, phase: 0.2, scale: 0.56, color: 0 },
+      { x: 0.16, y: 0.11, period: 26000, phase: 2.1, scale: 0.5, color: 1 },
+      { x: -0.04, y: 0.19, period: 29000, phase: 4.2, scale: 0.44, color: 0 },
+    ];
+    const base = Math.min(width, height);
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    for (const wave of waves) {
+      const phase = reducedMotion ? wave.phase : motion / wave.period * Math.PI * 2 + wave.phase;
+      const x = center.x + width * wave.x + Math.sin(phase) * width * 0.045 + cursorX;
+      const y = center.y + height * wave.y + Math.cos(phase * 0.83) * height * 0.04 + cursorY - scrollY;
+      const radius = base * wave.scale;
+      const alpha = isLight ? 0.21 : 0.16;
+      const gradient = ctx.createRadialGradient(x, y, radius * 0.08, x, y, radius);
+      gradient.addColorStop(0, `${palette[wave.color]}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`);
+      gradient.addColorStop(0.62, `${palette[wave.color]}${Math.round(alpha * 0.55 * 255).toString(16).padStart(2, '0')}`);
+      gradient.addColorStop(1, `${palette[wave.color]}00`);
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.ellipse(x, y, radius, radius * 0.68, Math.sin(phase) * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
 
   function draw(now) {
     const dt = Math.min(50, Math.max(0, now - previous));
@@ -59,6 +83,8 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
     pointer.y += (pointer.ty - pointer.y) * 0.08;
 
     ctx.clearRect(0, 0, width, height);
+    const isLight = document.documentElement.dataset.theme === 'light';
+    drawWaves(now, isLight);
     const radius = Math.min(width, height) * 0.19;
     const openness = 0.84 + progress * FLOWER_SETTINGS.scrollOpen;
     const pointerX = (pointer.x - center.x) / Math.max(width, 1);
@@ -66,7 +92,7 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
     const pointerDistance = Math.hypot(pointer.x - center.x, pointer.y - center.y);
     const cursorInfluence = reducedMotion ? 0 : 1 - clamp((pointerDistance - radius * 0.7) / (radius * 1.8), 0, 1);
     const tilt = clamp(pointerX * FLOWER_SETTINGS.cursorStrength * 2, -0.12, 0.12) * cursorInfluence;
-    const brightness = 0.42 + cursorInfluence * 0.16;
+    const brightness = isLight ? 0.72 + cursorInfluence * 0.12 : 0.42 + cursorInfluence * 0.16;
     const breathe = reducedMotion ? 1 : 1 + Math.sin((now - started) / 6500) * 0.025;
     const rotation = reducedMotion ? 0 : now * FLOWER_SETTINGS.rotationSpeed;
 
@@ -89,43 +115,28 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
       ctx.bezierCurveTo(side * 0.54, -reach * 0.68, side * 0.55, -radius * 0.12, side * 0.28, radius * 0.08);
       ctx.bezierCurveTo(side * 0.16, radius * 0.4, -side * 0.16, radius * 0.4, -side * 0.28, radius * 0.08);
       const fill = ctx.createRadialGradient(0, -radius * 0.25, radius * 0.05, 0, -radius * 0.34, reach);
-      fill.addColorStop(0, '#4b2a7a25');
-      fill.addColorStop(0.72, '#4b2a7a50');
-      fill.addColorStop(1, '#4b2a7a08');
+      fill.addColorStop(0, isLight ? '#7656a818' : '#4b2a7a25');
+      fill.addColorStop(0.72, isLight ? '#7656a830' : '#4b2a7a50');
+      fill.addColorStop(1, isLight ? '#7656a804' : '#4b2a7a08');
       ctx.fillStyle = fill;
-      ctx.strokeStyle = '#4b2a7a88';
+      ctx.strokeStyle = isLight ? '#7656a833' : '#4b2a7a88';
       ctx.lineWidth = 1.15;
       ctx.fill();
       ctx.stroke();
       ctx.restore();
     }
 
-    const glow = ctx.createRadialGradient(0, 0, radius * 0.06, 0, 0, radius * 1.3);
-    glow.addColorStop(0, '#8b0f261e');
-    glow.addColorStop(0.45, '#8b0f260c');
-    glow.addColorStop(1, '#8b0f2600');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * 1.3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    if (!reducedMotion) {
-      for (let i = ripples.length - 1; i >= 0; i -= 1) {
-        const ripple = ripples[i];
-        ripple.radius += dt * 0.16;
-        ripple.life -= dt / 1050;
-        if (ripple.life <= 0) {
-          ripples.splice(i, 1);
-          continue;
-        }
-        ctx.beginPath();
-        ctx.arc(ripple.x, ripple.y, ripple.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(139, 15, 38, ${ripple.life * 0.22})`;
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-      }
+    if (!isLight) {
+      const glow = ctx.createRadialGradient(0, 0, radius * 0.06, 0, 0, radius * 1.3);
+      glow.addColorStop(0, '#8b0f261e');
+      glow.addColorStop(0.45, '#8b0f260c');
+      glow.addColorStop(1, '#8b0f2600');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 1.3, 0, Math.PI * 2);
+      ctx.fill();
     }
+    ctx.restore();
 
     if (!reducedMotion && !document.hidden) raf = requestAnimationFrame(draw);
     else if (!reducedMotion) previous += dt;
@@ -142,7 +153,6 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
   resize();
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('pointermove', onPointer, { passive: true });
-  window.addEventListener('pointerdown', onPointerDown, { passive: true });
   document.addEventListener('visibilitychange', onVisibility);
   if (reducedMotion) draw(performance.now());
   else raf = requestAnimationFrame(draw);
@@ -156,7 +166,6 @@ export function createFlower(canvas, { reducedMotion = false } = {}) {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointer);
-      window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('visibilitychange', onVisibility);
       ctx.clearRect(0, 0, width, height);
     },
