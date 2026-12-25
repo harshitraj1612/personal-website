@@ -40,7 +40,8 @@
 }
 
 html { scroll-behavior: smooth; }
-html, body { background: var(--page); color: var(--text); }
+html { color: var(--text); }
+body { background: var(--page); color: var(--text); }
 body::before { display: none; }
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
