@@ -50,7 +50,7 @@ html.todark::view-transition-new(root) { z-index: 1; }
 .top { z-index: 6; border-color: var(--line); background: var(--nav-bg); }
 section { border-color: var(--line); background: transparent; }
 
-#flower-canvas {
+#background-canvas {
   position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none;
 }
 #portrait-tiles { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
@@ -73,7 +73,9 @@ section { border-color: var(--line); background: transparent; }
 
 .portrait { border-color: var(--card-border); background: var(--card); box-shadow: none; transform: none; }
 .portrait:hover { transform: none; box-shadow: none; }
-.portrait-inner img { filter: none; }
+.portrait-inner img { filter: none; object-fit: contain; object-position: center; }
+:root[data-theme="light"] .portrait { background: rgba(17, 17, 17, .9); }
+:root[data-theme="light"] .portrait-inner { background: transparent; }
 .hero .hello { color: var(--secondary); }
 :root[data-theme="light"] .hero:after { display: none; }
 :root[data-theme="light"] .portrait figcaption { color: var(--red); background: #ffffff; }

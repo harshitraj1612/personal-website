@@ -18,6 +18,36 @@ const rgbaString = (rgb, alpha) => `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alph
 const DARK_ROSE = ['#ff6b81', '#8c0c22', '#c8102e', '#2fa84f', '#8be59a', '#3fbf62'].map(hexRgb);
 const LIGHT_ROSE = ['#c94a5d', '#68091a', '#a20d27', '#1e7135', '#6fac7b', '#2d8a48'].map(hexRgb);
 
+function makeRoseGlyph(symbol, color, fontSize, dpr) {
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = `bold ${fontSize}px monospace`;
+  measure.textAlign = 'center';
+  const metrics = measure.measureText(symbol);
+  const pad = 2;
+  const left = metrics.actualBoundingBoxLeft || fontSize * 0.3;
+  const right = metrics.actualBoundingBoxRight || fontSize * 0.3;
+  const ascent = metrics.actualBoundingBoxAscent || fontSize * 0.75;
+  const descent = metrics.actualBoundingBoxDescent || fontSize * 0.2;
+  const width = left + right + pad * 2;
+  const height = ascent + descent + pad * 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.ceil(width * dpr));
+  canvas.height = Math.max(1, Math.ceil(height * dpr));
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.font = `bold ${fontSize}px monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  const glyph = { canvas, symbol, x: left + pad, y: ascent + pad, width, height, baseline: pad + ascent };
+  glyph.paint = (nextColor) => {
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = rgbaString(nextColor, 1);
+    ctx.fillText(symbol, pad + left, glyph.baseline);
+  };
+  glyph.paint(color);
+  return glyph;
+}
+
 function makeStarSprite(color, kind) {
   const canvas = document.createElement('canvas');
   canvas.width = 24;
@@ -111,6 +141,8 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
   if (!ctx) return { setTheme() {}, setReducedMotion() {}, destroy() {} };
 
   const rosePoints = createRosePoints();
+  const roseSymbols = [...new Set(rosePoints.map((point) => point.symbol))];
+  const roseSymbolIndex = new Map(roseSymbols.map((symbol, index) => [symbol, index]));
   const darkStarColors = ['#ffffff', '#d9b3ff', '#ff5a6e'].map(hexRgb);
   const lightStarColors = ['#7656a8', '#7656a8', '#9b0d22'].map(hexRgb);
   const starKinds = ['dot', 'spark', 'glow'];
@@ -135,6 +167,9 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
   let themeFrom = mix;
   let themeTo = mix;
   let themeStarted = 0;
+  let roseGlyphs = [];
+  let lastRoseGlyphBlend = -1;
+  let roseElapsedMs = 0;
 
   const seedStars = () => {
     const count = matchMedia('(max-width: 760px)').matches
@@ -170,6 +205,11 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
     const maxHeight = height * (mobile ? BACKGROUND_SETTINGS.mobileRoseHeight : BACKGROUND_SETTINGS.desktopRoseHeight);
     const maxWidth = width * (mobile ? BACKGROUND_SETTINGS.mobileRoseWidth : BACKGROUND_SETTINGS.desktopRoseWidth);
     scale = Math.min(maxHeight / 3, maxWidth / 2.4);
+    const roseFontSize = Math.max(8, scale / 17);
+    roseGlyphs = DARK_ROSE.map((color, colorIndex) => roseSymbols.map((symbol) => (
+      makeRoseGlyph(symbol, rgbMix(color, LIGHT_ROSE[colorIndex], mix), roseFontSize, dpr)
+    )));
+    lastRoseGlyphBlend = mix;
     seedStars();
     if (reduced) draw(performance.now(), 0);
   };
@@ -183,15 +223,11 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
     return mix;
   };
 
-  const drawRose = (now, blend) => {
-    const rotation = reduced ? 0 : now / 2500;
+  const drawRose = (elapsedMs, blend) => {
+    const rotation = reduced ? 0 : (elapsedMs / 40000) * Math.PI * 2;
     const cos = Math.cos(rotation);
     const sin = Math.sin(rotation);
-    const fontSize = Math.max(8, scale / 17);
     const roseOpacity = 0.55 + (0.4 - 0.55) * blend;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = `bold ${fontSize}px monospace`;
 
     const projected = rosePoints.map((point) => ({
       point,
@@ -202,12 +238,13 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
     for (const item of projected) {
       const y = item.point.Y + item.z * 0.22;
       const perspective = 1 + item.z * 0.08;
-      const darkColor = DARK_ROSE[item.point.color];
-      const lightColor = LIGHT_ROSE[item.point.color];
-      const color = rgbMix(darkColor, lightColor, blend);
-      ctx.globalAlpha = roseOpacity * clamp(0.68 + item.z * 0.38, 0.25, 1);
-      ctx.fillStyle = rgbaString(color, 1);
-      ctx.fillText(item.point.symbol, centerX + item.x * scale * perspective, centerY - (y + 0.4) * scale * perspective);
+      const symbolIndex = roseSymbolIndex.get(item.point.symbol);
+      const glyph = roseGlyphs[item.point.color][symbolIndex];
+      const drawX = centerX + item.x * scale * perspective;
+      const drawY = centerY - (y + 0.4) * scale * perspective;
+      const depthAlpha = roseOpacity * clamp(0.68 + item.z * 0.38, 0.25, 1);
+      ctx.globalAlpha = depthAlpha;
+      ctx.drawImage(glyph.canvas, drawX - glyph.x * perspective, drawY - glyph.y * perspective, glyph.width * perspective, glyph.height * perspective);
     }
   };
 
@@ -247,7 +284,15 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
   function draw(now, dtSeconds = 0) {
     ctx.clearRect(0, 0, width, height);
     const blend = themeBlendAt(now);
-    drawRose(now, blend);
+    roseElapsedMs += dtSeconds * 1000;
+    if (blend !== lastRoseGlyphBlend) {
+      for (let colorIndex = 0; colorIndex < roseGlyphs.length; colorIndex += 1) {
+        const color = rgbMix(DARK_ROSE[colorIndex], LIGHT_ROSE[colorIndex], blend);
+        for (const glyph of roseGlyphs[colorIndex]) glyph.paint(color);
+      }
+      lastRoseGlyphBlend = blend;
+    }
+    drawRose(roseElapsedMs, blend);
     drawStars(now, dtSeconds, blend);
     ctx.globalAlpha = 1;
   }

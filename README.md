@@ -1,6 +1,6 @@
 # profile
 
-A responsive personal introduction site with a scroll-reactive seven-point flower, GSAP motion, and a reversible portrait tile transition.
+A responsive personal introduction site with a symbol rose, falling stars, a reversible symbol portrait scatter, and a saved theme toggle.
 
 ## Live site
 
@@ -17,8 +17,9 @@ The static deployment output is written to `dist/`. Deploy that folder to the ex
 
 ## Source layout
 
-- `index.html` contains the portfolio content and existing contact links.
-- `src/flower.js` contains the canvas mandala and its settings object.
-- `src/main.js` contains GSAP scroll, portrait tile, cursor, and page motion.
-- `src/style.css` contains the violet and magenta visual treatment and responsive states.
+- `index.html` contains the portfolio content and contact links.
+- `src/background.js` draws the symbol rose and falling stars on the shared canvas.
+- `src/main.js` contains the portrait scatter, theme transition, and section reveal behavior.
+- `src/style.css` contains theme and responsive overrides.
+- `public/symbol-portrait.webp` is the transparent portrait used in the Hero.
 - `build.mjs` bundles the modules into the static `dist/` folder.

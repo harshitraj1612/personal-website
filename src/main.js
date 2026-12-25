@@ -4,7 +4,7 @@ import { createBackground } from './background.js';
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const background = createBackground(document.querySelector('#flower-canvas'), { reducedMotion: reduceMotion.matches });
+const background = createBackground(document.querySelector('#background-canvas'), { reducedMotion: reduceMotion.matches });
 
 function createPortraitShatter() {
   const canvas = document.querySelector('#portrait-tiles');
@@ -21,8 +21,8 @@ function createPortraitShatter() {
   let width = innerWidth;
   let height = innerHeight;
   let dpr = 1;
-  let columns = 20;
-  let rows = 20;
+  let columns = 25;
+  let rows = 40;
   let progress = 0;
   let reduced = reduceMotion.matches;
   let tiles = [];
@@ -34,8 +34,8 @@ function createPortraitShatter() {
 
   const makeTiles = () => {
     const mobile = matchMedia('(max-width: 760px)').matches;
-    columns = mobile ? 10 : 20;
-    rows = mobile ? 15 : 20;
+    columns = mobile ? 16 : 25;
+    rows = mobile ? 25 : 40;
     const random = randomFrom(20261225);
     tiles = Array.from({ length: columns * rows }, (_, index) => {
       const column = index % columns;
@@ -45,10 +45,10 @@ function createPortraitShatter() {
       return {
         column,
         row,
-        angle: Math.atan2(dy, dx) + (random() - 0.5) * 0.34,
-        distance: 88 + random() * 240 + Math.hypot(dx, dy) * 90,
-        rotation: (random() - 0.5) * 1.8,
-        fadeStart: random() * 0.2,
+        angle: Math.atan2(dy, dx) + (random() - 0.5) * 1.2,
+        distance: (0.3 + random() * 0.7) * Math.max(width, height) * 0.6,
+        rotation: (random() - 0.5) * 6,
+        delay: Math.hypot(dx, dy) * 0.25,
       };
     });
   };
@@ -71,50 +71,27 @@ function createPortraitShatter() {
     if (!image.complete || !image.naturalWidth) return;
     const box = figure.getBoundingClientRect();
     const imageBox = figure.querySelector('.portrait-inner').getBoundingClientRect();
-    const captionBox = figure.querySelector('figcaption').getBoundingClientRect();
     if (!box.width || !box.height) return;
 
     source.width = Math.max(1, Math.round(box.width * dpr));
     source.height = Math.max(1, Math.round(box.height * dpr));
     sourceCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sourceCtx.clearRect(0, 0, box.width, box.height);
-    sourceCtx.fillStyle = getComputedStyle(figure).backgroundColor;
-    sourceCtx.fillRect(0, 0, box.width, box.height);
-
-    const scale = Math.max(imageBox.width / image.naturalWidth, imageBox.height / image.naturalHeight);
-    const cropWidth = imageBox.width / scale;
-    const cropHeight = imageBox.height / scale;
-    const cropX = (image.naturalWidth - cropWidth) * 0.5;
-    const cropY = (image.naturalHeight - cropHeight) * 0.42;
+    const scale = Math.min(imageBox.width / image.naturalWidth, imageBox.height / image.naturalHeight);
+    const drawWidth = image.naturalWidth * scale;
+    const drawHeight = image.naturalHeight * scale;
     sourceCtx.drawImage(
       image,
-      cropX,
-      cropY,
-      cropWidth,
-      cropHeight,
-      imageBox.left - box.left,
-      imageBox.top - box.top,
-      imageBox.width,
-      imageBox.height,
+      0,
+      0,
+      image.naturalWidth,
+      image.naturalHeight,
+      imageBox.left - box.left + (imageBox.width - drawWidth) / 2,
+      imageBox.top - box.top + (imageBox.height - drawHeight) / 2,
+      drawWidth,
+      drawHeight,
     );
 
-    const caption = figure.querySelector('figcaption');
-    const dot = caption.querySelector('span');
-    const light = document.documentElement.dataset.theme === 'light';
-    sourceCtx.fillStyle = light ? '#ffffff' : '#100e0df0';
-    sourceCtx.fillRect(captionBox.left - box.left, captionBox.top - box.top, captionBox.width, captionBox.height);
-    sourceCtx.font = getComputedStyle(caption).font;
-    sourceCtx.textBaseline = 'middle';
-    sourceCtx.fillStyle = light ? '#9b0d22' : '#ff5a6e';
-    const captionText = caption.firstChild?.textContent?.trim() || 'Ideas into code · curiosity into motion';
-    sourceCtx.fillText(captionText, captionBox.left - box.left + 10, captionBox.top - box.top + captionBox.height / 2);
-    if (dot) {
-      sourceCtx.fillStyle = light ? '#9b0d22' : '#a30f26';
-      sourceCtx.fillText(dot.textContent.trim(), captionBox.right - box.left - 15, captionBox.top - box.top + captionBox.height / 2);
-    }
-    sourceCtx.strokeStyle = light ? '#e6dccd' : '#a30f26';
-    sourceCtx.lineWidth = 1;
-    sourceCtx.strokeRect(0.5, 0.5, box.width - 1, box.height - 1);
   };
 
   const render = () => {
@@ -136,9 +113,10 @@ function createPortraitShatter() {
     const tileWidth = box.width / columns;
     const tileHeight = box.height / rows;
     for (const tile of tiles) {
-      const fade = clamp((progress - tile.fadeStart) / (1 - tile.fadeStart), 0, 1);
-      const offsetX = Math.cos(tile.angle) * tile.distance * progress;
-      const offsetY = Math.sin(tile.angle) * tile.distance * progress;
+      let motion = clamp((progress - tile.delay) / (1 - 0.36), 0, 1);
+      motion = motion * motion * (3 - 2 * motion);
+      const offsetX = Math.cos(tile.angle) * tile.distance * motion;
+      const offsetY = Math.sin(tile.angle) * tile.distance * motion;
       const x = box.left + tile.column * tileWidth + offsetX;
       const y = box.top + tile.row * tileHeight + offsetY;
       const sourceX = tile.column * tileWidth * dpr;
@@ -146,9 +124,11 @@ function createPortraitShatter() {
       const sourceWidth = Math.ceil(tileWidth * dpr) + 1;
       const sourceHeight = Math.ceil(tileHeight * dpr) + 1;
       ctx.save();
-      ctx.globalAlpha = 1 - fade;
+      ctx.globalAlpha = 1 - motion * motion;
       ctx.translate(x + tileWidth / 2, y + tileHeight / 2);
-      ctx.rotate(tile.rotation * progress);
+      ctx.rotate(tile.rotation * motion);
+      const tileScale = 1 - motion * 0.4;
+      ctx.scale(tileScale, tileScale);
       ctx.drawImage(source, sourceX, sourceY, sourceWidth, sourceHeight, -tileWidth / 2, -tileHeight / 2, tileWidth + 0.3, tileHeight + 0.3);
       ctx.restore();
     }
@@ -268,20 +248,17 @@ function createThemeToggle() {
 }
 
 const portrait = createPortraitShatter();
-let scrollFrame = 0;
 const updateScrollEffects = () => {
-  const heroTop = document.querySelector('#home').getBoundingClientRect().top;
-  const progress = clamp(-heroTop / Math.max(innerHeight * 0.9, 1), 0, 1);
+  const hero = document.querySelector('#home');
+  const heroTop = hero.getBoundingClientRect().top;
+  const progress = clamp(-heroTop / Math.max(hero.offsetHeight, 1), 0, 1);
   portrait.update(progress);
 };
 
 window.addEventListener('scroll', () => {
-  if (scrollFrame) return;
-  scrollFrame = requestAnimationFrame(() => {
-    scrollFrame = 0;
-    updateScrollEffects();
-  });
+  updateScrollEffects();
 }, { passive: true });
+window.addEventListener('resize', updateScrollEffects, { passive: true });
 
 const sections = [...document.querySelectorAll('main section')];
 const revealAll = () => sections.forEach((section) => section.classList.add('is-visible'));
