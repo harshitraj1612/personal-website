@@ -1,1 +1,4 @@
-{"provider":"cloudflare","static":{"directory":"public"}}
+{
+  "project_id": "appgprj_6b2eb23959dc819199fd5acac6928248",
+  "static": {"directory": "dist"}
+}
