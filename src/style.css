@@ -1,17 +1,16 @@
 :root {
   --red: #a30f26;
   --red-light: #ff5a6e;
-  --page: #140f1f;
-  --card: #1e172b;
+  --page: #000000;
+  --card: #111111;
   --text: #f2eef7;
   --heading: #f2eef7;
   --name: #ffffff;
   --secondary: #d8d0e2;
   --red-hover: #760817;
   --card-border: #a30f26;
-  --card-shadow: 12px 12px 0 #a30f2620;
-  --card-hover: #241a31;
-  --text-shadow: #140f1f;
+  --card-hover: #191919;
+  --text-shadow: transparent;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
@@ -25,7 +24,6 @@
   --red-light: #9b0d22;
   --red-hover: #760817;
   --card-border: #e6dccd;
-  --card-shadow: 0 6px 20px rgba(28, 21, 36, 0.08);
   --card-hover: #fffefa;
   --text-shadow: transparent;
   color-scheme: light;
@@ -34,13 +32,18 @@
 html { scroll-behavior: smooth; }
 html, body { background: var(--page); color: var(--text); }
 body::before { display: none; }
+body, body * {
+  transition-property: color, background-color, border-color;
+  transition-duration: 1.2s;
+  transition-timing-function: ease-in-out;
+}
 .top, main, footer { position: relative; z-index: 2; }
-.top { z-index: 6; border-color: #a30f26; }
+.top { z-index: 6; border-color: var(--red); }
 section { border-color: var(--red); }
 
 #flower-canvas {
   position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none;
-  opacity: .68;
+  opacity: .68; transition: opacity 1.2s ease-in-out;
 }
 :root[data-theme="light"] #flower-canvas { opacity: .85; }
 #portrait-tiles { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
@@ -61,12 +64,9 @@ section { border-color: var(--red); }
 .hero > div, .hero .eyebrow, .hero .hello, .hero h1, .hero .role,
 .hero .intro, .hero .actions, .hero .stats, .portrait { animation: none; }
 
-.portrait {
-  border-color: var(--card-border); background: var(--card); box-shadow: var(--card-shadow);
-}
-.portrait { transform: none; }
-.portrait:hover { transform: none; box-shadow: var(--card-shadow); }
-.portrait-inner img { filter: saturate(.88) contrast(1.05); }
+.portrait { border-color: var(--card-border); background: var(--card); box-shadow: none; transform: none; }
+.portrait:hover { transform: none; box-shadow: none; }
+.portrait-inner img { filter: none; }
 .hero .hello { color: var(--secondary); }
 :root[data-theme="light"] .hero:after { display: none; }
 :root[data-theme="light"] .portrait figcaption { color: var(--red); background: #ffffff; }
@@ -77,52 +77,60 @@ h2, .project h3 { color: var(--heading); }
 .reading-word { color: var(--text); background: none; }
 body, p, .about-copy, .project p, .contact p, .hero .intro,
 .fact span:last-child { color: var(--text); }
-.about-copy p, .project p, .contact p, .hero .intro { text-shadow: 0 1px 12px var(--text-shadow); }
+.about-copy p, .project p, .contact p, .hero .intro { text-shadow: none; }
 .quote { border-color: var(--red); }
-.facts { overflow-x: clip; border-color: #a30f26; }
-.fact { border-color: #a30f26; }
-.tags span { border-color: var(--red); }
+.facts, .fact, .tags span { border-color: var(--red); }
 .projects { perspective: none; transform-style: flat; }
 .project {
-  overflow: hidden; transform: none; transform-style: flat; border-color: #a30f26;
-  background: var(--card); transition: border-color .2s ease, background-color .2s ease;
+  overflow: hidden; transform: none; transform-style: flat; border-color: var(--red);
+  background: var(--card); box-shadow: none;
 }
 .project::before { content: none; }
 .project:hover { border-color: var(--red-light); background: var(--card-hover); box-shadow: none; transform: none; }
-.button {
-  color: #fff; background: var(--red); border-color: var(--red);
-  transition: background-color .2s ease, border-color .2s ease;
-}
+.button { color: #fff; background: var(--red); border-color: var(--red); }
 .button.secondary { color: var(--red-light); background: var(--card); border-color: var(--red); }
 .button:hover { color: #fff; background: var(--red-hover); border-color: var(--red-light); box-shadow: none; transform: none; }
 .contact { background: var(--card); }
-.contact-card { color: var(--red-light); background: var(--card); border-color: var(--card-border); box-shadow: var(--card-shadow); }
-.contact-card:hover { color: #fff; background: var(--red); border-color: var(--red-light); box-shadow: var(--card-shadow); transform: none; }
+.contact-card { color: var(--red-light); background: var(--card); border-color: var(--card-border); box-shadow: none; }
+.contact-card:hover { color: #fff; background: var(--red); border-color: var(--red-light); box-shadow: none; transform: none; }
 .contact-icon { color: var(--red-light); border-color: var(--red); }
-.nav a, .socials a, footer a { color: var(--red-light); transition: color .2s ease; }
+.nav a, .socials a, footer a { color: var(--red-light); }
 .nav a::after { background: var(--red); }
 .nav a:hover, .nav a.is-current, .socials a:hover, footer a:hover { color: #fff; }
 .status { color: var(--red-light); }
-.status i { background: var(--red); box-shadow: 0 0 8px #a30f2670; }
-.section-head, .section-num, footer { border-color: #a30f26; }
+.status i { background: var(--red); box-shadow: none; }
+.section-head, .section-num, footer { border-color: var(--red); }
 :focus-visible { outline: 2px solid var(--red-light); outline-offset: 4px; }
 
 .theme-toggle {
-  position: relative; display: grid; place-items: center; flex: 0 0 44px;
-  width: 44px; height: 44px; padding: 0; border: 1px solid var(--red);
-  border-radius: 50%; color: var(--red-light); background: var(--card);
-  cursor: pointer; overflow: hidden; z-index: 7;
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 16px); right: calc(env(safe-area-inset-right, 0px) + 16px);
+  display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--red); border-radius: 50%; color: var(--red-light); background: var(--card);
+  cursor: pointer; overflow: hidden; z-index: 10;
 }
 .theme-toggle:hover { color: #fff; background: var(--red); }
 .theme-icon {
   position: absolute; width: 21px; height: 21px; fill: none; stroke: currentColor;
   stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
-  transition: opacity 1s ease, transform 1.4s cubic-bezier(.2,.75,.2,1);
+  transition: opacity 1.2s ease-in-out, transform 1.2s cubic-bezier(.2,.75,.2,1);
 }
 .icon-moon { opacity: 0; transform: rotate(-110deg) scale(.55); }
 .icon-sun { opacity: 1; transform: rotate(0) scale(1); }
 :root[data-theme="light"] .icon-moon { opacity: 1; transform: rotate(0) scale(1); }
 :root[data-theme="light"] .icon-sun { opacity: 0; transform: rotate(110deg) scale(.55); }
+
+.theme-wave {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 16px); right: calc(env(safe-area-inset-right, 0px) + 16px);
+  width: 44px; height: 44px; overflow: visible; color: var(--red-light); pointer-events: none; opacity: 0;
+  z-index: 9; transform: scale(.6); transform-origin: center;
+}
+.theme-wave path { fill: none; stroke: currentColor; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.theme-wave.is-active { animation: theme-ring 1.2s ease-in-out both; }
+@keyframes theme-ring {
+  0% { opacity: .75; transform: scale(.6); }
+  100% { opacity: 0; transform: scale(var(--theme-wave-scale, 32)); }
+}
+
 :root[data-theme="light"] .nav a:hover,
 :root[data-theme="light"] .socials a:hover,
 :root[data-theme="light"] footer a:hover { color: var(--text); }
@@ -131,27 +139,9 @@ body, p, .about-copy, .project p, .contact p, .hero .intro,
 :root[data-theme="light"] section#work,
 :root[data-theme="light"] section#contact { background: #f7f0e6; }
 :root[data-theme="light"] .portrait-inner::after { background: none; }
-:root[data-theme="light"] .about-copy p,
-:root[data-theme="light"] .project p,
-:root[data-theme="light"] .contact p,
-:root[data-theme="light"] .hero .intro { text-shadow: none; }
-:root[data-theme="light"] .project {
-  border-color: var(--card-border); background: var(--card); box-shadow: var(--card-shadow);
-}
-:root[data-theme="light"] .project:hover { background: var(--card-hover); }
-:root[data-theme="light"] .project:hover { box-shadow: var(--card-shadow); }
+:root[data-theme="light"] .project { border-color: var(--card-border); background: var(--card); box-shadow: none; }
+:root[data-theme="light"] .project:hover { background: var(--card-hover); box-shadow: none; }
 :root[data-theme="light"] .fact span:last-child { color: var(--secondary); }
-
-::view-transition-group(root) { animation-duration: 2s; }
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-@keyframes theme-fade { from { opacity: 0; } to { opacity: 1; } }
-:root.theme-fallback::view-transition-new(root) { animation: theme-fade 2s ease-in-out both; }
-:root.theme-fallback, :root.theme-fallback body,
-:root.theme-fallback .top, :root.theme-fallback .project,
-:root.theme-fallback .contact, :root.theme-fallback .contact-card,
-:root.theme-fallback .portrait {
-  transition: background-color 2s ease-in-out, color 2s ease-in-out, border-color 2s ease-in-out;
-}
 
 main section {
   opacity: 0; transform: translateY(22px);
@@ -166,7 +156,7 @@ main section.is-visible { opacity: 1; transform: translateY(0); }
   .projects { display: grid; transform: none !important; }
   .project { transform: none !important; }
   .contact-links { grid-template-columns: 1fr; }
-  .nav { gap: 13px; }
+  .nav { gap: 13px; padding-right: 58px; }
 }
 @media (max-width: 360px) {
   .wrap { width: calc(100% - 28px); }
@@ -178,11 +168,5 @@ main section.is-visible { opacity: 1; transform: translateY(0); }
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   main section { opacity: 1 !important; transform: none !important; }
-  .theme-icon { transition-duration: .15s !important; }
-  ::view-transition-group(root) { animation-duration: .15s; }
-  :root.theme-fallback::view-transition-new(root) { animation-duration: .15s; }
-  :root.theme-fallback, :root.theme-fallback body,
-  :root.theme-fallback .top, :root.theme-fallback .project,
-  :root.theme-fallback .contact, :root.theme-fallback .contact-card,
-  :root.theme-fallback .portrait { transition-duration: .15s; }
+  .theme-wave.is-active { animation-duration: .16s !important; }
 }
