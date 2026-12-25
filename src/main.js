@@ -8,6 +8,80 @@ gsap.registerPlugin(ScrollTrigger);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const flower = createFlower(document.querySelector('#flower-canvas'), { reducedMotion: reduceMotion.matches });
 
+function setupThemeToggle() {
+  const root = document.documentElement;
+  const button = document.querySelector('.theme-toggle');
+  if (!button) return;
+
+  let transitioning = false;
+  const currentTheme = () => root.dataset.theme === 'light' ? 'light' : 'dark';
+  const syncButton = () => {
+    const light = currentTheme() === 'light';
+    button.setAttribute('aria-label', `Switch to ${light ? 'dark' : 'light'} theme`);
+    button.setAttribute('aria-pressed', String(light));
+  };
+  const applyTheme = (theme) => {
+    root.dataset.theme = theme;
+    syncButton();
+    try { localStorage.setItem('on-me-theme', theme); } catch {}
+  };
+  const polygonAt = (x, y, radius, phase = 0) => {
+    const count = 72;
+    const points = [];
+    for (let i = 0; i < count; i += 1) {
+      const angle = (i / count) * Math.PI * 2;
+      const ripple = 1 + 0.035 * Math.sin(angle * 7 + phase) + 0.018 * Math.sin(angle * 13 - phase * 0.7);
+      const r = radius * ripple;
+      points.push(`${x + Math.cos(angle) * r}px ${y + Math.sin(angle) * r}px`);
+    }
+    return `polygon(${points.join(',')})`;
+  };
+
+  const animateWave = async (theme) => {
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.2;
+    const duration = reduceMotion.matches ? 160 : 2000;
+    const transition = document.startViewTransition(() => applyTheme(theme));
+    try {
+      await transition.ready;
+      if (reduceMotion.matches) {
+        document.documentElement.animate([{ opacity: 0.4 }, { opacity: 1 }], {
+          pseudoElement: '::view-transition-new(root)', duration, easing: 'ease-out', fill: 'both',
+        });
+      } else {
+        document.documentElement.animate([
+          { clipPath: polygonAt(x, y, 0, 0) },
+          { clipPath: polygonAt(x, y, reach, Math.PI / 2) },
+        ], {
+          pseudoElement: '::view-transition-new(root)', duration, easing: 'ease-in-out', fill: 'both',
+        });
+      }
+    } catch {
+      root.classList.add('theme-fallback');
+    }
+    try { await transition.finished; } catch {}
+    root.classList.remove('theme-fallback');
+  };
+
+  button.addEventListener('click', async () => {
+    if (transitioning) return;
+    transitioning = true;
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    if (document.startViewTransition) {
+      await animateWave(next);
+    } else {
+      root.classList.add('theme-fallback');
+      applyTheme(next);
+      await new Promise((resolve) => setTimeout(resolve, reduceMotion.matches ? 160 : 2000));
+      root.classList.remove('theme-fallback');
+    }
+    transitioning = false;
+  });
+  syncButton();
+};
+
 function createPortraitShatter() {
   const canvas = document.querySelector('#portrait-tiles');
   const figure = document.querySelector('.portrait');
@@ -214,3 +288,4 @@ reduceMotion.addEventListener?.('change', ({ matches }) => {
 
 updateFlowerFromScroll();
 createPortraitShatter();
+setupThemeToggle();
