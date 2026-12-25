@@ -1,6 +1,8 @@
 import './style.css';
 import { createFlower } from './flower.js';
 
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const flower = createFlower(document.querySelector('#flower-canvas'), { reducedMotion: reduceMotion.matches });
 
