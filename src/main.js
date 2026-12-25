@@ -23,6 +23,8 @@ function setupThemeToggle() {
   const applyTheme = (theme) => {
     root.dataset.theme = theme;
     syncButton();
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = theme === 'dark' ? '#0c0a0f' : '#fbf8f2';
     try { localStorage.setItem('on-me-theme', theme); } catch {}
   };
   const polygonAt = (x, y, radius, phase = 0) => {

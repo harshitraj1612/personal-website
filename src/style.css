@@ -1,22 +1,22 @@
 :root {
   --red: #a30f26;
   --red-light: #ff5a6e;
-  --page: #140f1f;
-  --card: #1e172b;
+  --page: #0c0a0f;
+  --card: #17131b;
   --text: #f2eef7;
   --name: #ffffff;
   --card-hover: #241a31;
-  --text-shadow: #140f1f;
+  --text-shadow: #0c0a0f;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --page: #faf7fc;
-  --card: #ffffff;
+  --page: #fbf8f2;
+  --card: #fffefa;
   --text: #1c1524;
   --name: #1c1524;
   --red-light: #a30f26;
-  --card-hover: #f0eaf5;
-  --text-shadow: #faf7fc;
+  --card-hover: #f4efe6;
+  --text-shadow: #fbf8f2;
   color-scheme: light;
 }
 
