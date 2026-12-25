@@ -32,18 +32,17 @@
 html { scroll-behavior: smooth; }
 html, body { background: var(--page); color: var(--text); }
 body::before { display: none; }
-body, body * {
-  transition-property: color, background-color, border-color;
-  transition-duration: 1.2s;
-  transition-timing-function: ease-in-out;
-}
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.todark::view-transition-old(root) { z-index: 2; }
+html.todark::view-transition-new(root) { z-index: 1; }
 .top, main, footer { position: relative; z-index: 2; }
 .top { z-index: 6; border-color: var(--red); }
 section { border-color: var(--red); }
 
 #flower-canvas {
   position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none;
-  opacity: .68; transition: opacity 1.2s ease-in-out;
+  opacity: .68;
 }
 :root[data-theme="light"] #flower-canvas { opacity: .85; }
 #portrait-tiles { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
@@ -119,18 +118,6 @@ body, p, .about-copy, .project p, .contact p, .hero .intro,
 :root[data-theme="light"] .icon-moon { opacity: 1; transform: rotate(0) scale(1); }
 :root[data-theme="light"] .icon-sun { opacity: 0; transform: rotate(110deg) scale(.55); }
 
-.theme-wave {
-  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 16px); right: calc(env(safe-area-inset-right, 0px) + 16px);
-  width: 44px; height: 44px; overflow: visible; color: var(--red-light); pointer-events: none; opacity: 0;
-  z-index: 9; transform: scale(.6); transform-origin: center;
-}
-.theme-wave path { fill: none; stroke: currentColor; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.theme-wave.is-active { animation: theme-ring 1.2s ease-in-out both; }
-@keyframes theme-ring {
-  0% { opacity: .75; transform: scale(.6); }
-  100% { opacity: 0; transform: scale(var(--theme-wave-scale, 32)); }
-}
-
 :root[data-theme="light"] .nav a:hover,
 :root[data-theme="light"] .socials a:hover,
 :root[data-theme="light"] footer a:hover { color: var(--text); }
@@ -168,5 +155,4 @@ main section.is-visible { opacity: 1; transform: translateY(0); }
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   main section { opacity: 1 !important; transform: none !important; }
-  .theme-wave.is-active { animation-duration: .16s !important; }
 }
