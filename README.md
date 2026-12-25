@@ -1,10 +1,24 @@
 # On Me
 
-A responsive personal intro site based on the supplied portfolio reference.
+A responsive personal introduction site with a scroll-reactive seven-point flower, GSAP motion, and a reversible portrait tile transition.
 
-## Preview
+## Live site
 
-[Open the live site](https://harshit-profileone.vercel.app/)
-## Customize
+[harshit-profileone.vercel.app](https://harshit-profileone.vercel.app/)
 
-Edit `index.html` to replace the sample name, biography, project cards, photo placeholder, and contact links with your details.
+## Install and build
+
+```sh
+pnpm install
+pnpm build
+```
+
+The static deployment output is written to `dist/`. Deploy that folder to the existing Vercel project.
+
+## Source layout
+
+- `index.html` contains the portfolio content and existing contact links.
+- `src/flower.js` contains the canvas mandala and its settings object.
+- `src/main.js` contains GSAP scroll, portrait tile, cursor, and page motion.
+- `src/style.css` contains the violet and magenta visual treatment and responsive states.
+- `build.mjs` bundles the modules into the static `dist/` folder.
