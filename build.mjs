@@ -21,4 +21,5 @@ await esbuild.build({
 });
 await cp(path.join(root, 'index.html'), path.join(output, 'index.html'));
 await cp(path.join(root, 'public/symbol-portrait.webp'), path.join(output, 'symbol-portrait.webp'));
+await cp(path.join(root, 'public/python-concepts-mark.svg'), path.join(output, 'assets/python-concepts-mark.svg'));
 console.log('Built static site in dist/.');

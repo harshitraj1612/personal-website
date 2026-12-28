@@ -103,3 +103,21 @@ reduceMotion.addEventListener?.('change', ({ matches }) => {
 });
 
 createThemeToggle();
+
+function createContactRevealControls() {
+  document.querySelectorAll('[data-reveal]').forEach((button) => {
+    const kind = button.dataset.reveal;
+    const label = kind === 'phone' ? 'phone number' : 'email address';
+    const value = button.parentElement?.querySelector('[data-contact-value]');
+    if (!value) return;
+    button.addEventListener('click', () => {
+      const visible = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(visible));
+      button.setAttribute('aria-label', `${visible ? 'Hide' : 'Show'} ${label}`);
+      button.title = `${visible ? 'Hide' : 'Show'} ${label}`;
+      value.textContent = visible ? value.dataset.privateValue : value.dataset.maskedValue;
+    });
+  });
+}
+
+createContactRevealControls();
