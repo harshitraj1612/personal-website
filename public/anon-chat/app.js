@@ -13,6 +13,7 @@ const state = {
   recCancelled: false,
   typingTimer: 0,
   lastTypingSent: 0,
+  reactedMsgs: new Set(JSON.parse(sessionStorage.getItem('anon_reacted_msgs') || '[]')),
 };
 
 const el = {
@@ -163,20 +164,27 @@ function renderMessage(msg) {
   const countsWrap = document.createElement('div');
   countsWrap.className = 'msg-reactions';
   countsWrap.dataset.reactCounts = msg.id;
-  updateReactionCounts(countsWrap, msg.id, msg.reactions || {});
 
-  const quick = document.createElement('div');
-  quick.className = 'react-quick';
-  ['❤️', '😂', '🔥', '👍'].forEach((emoji) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'react-add';
-    btn.textContent = emoji;
-    btn.title = `React with ${emoji}`;
-    btn.addEventListener('click', () => sendReaction(msg.id, emoji));
-    quick.append(btn);
-  });
-  reactRow.append(countsWrap, quick);
+  if (msg.myReaction) markReacted(msg.id);
+  const alreadyReacted = state.reactedMsgs.has(msg.id);
+  updateReactionCounts(countsWrap, msg.id, msg.reactions || {});
+  reactRow.append(countsWrap);
+
+  if (!alreadyReacted) {
+    const quick = document.createElement('div');
+    quick.className = 'react-quick';
+    quick.dataset.reactQuick = msg.id;
+    ['❤️', '😂', '🔥', '👍'].forEach((emoji) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'react-add';
+      btn.textContent = emoji;
+      btn.title = `React with ${emoji}`;
+      btn.addEventListener('click', () => sendReaction(msg.id, emoji));
+      quick.append(btn);
+    });
+    reactRow.append(quick);
+  }
   item.append(reactRow);
 
   const nearBottom = el.messages.scrollHeight - el.messages.scrollTop - el.messages.clientHeight < 120;
@@ -192,8 +200,17 @@ function renderMessage(msg) {
   }
 }
 
+function markReacted(msgId) {
+  state.reactedMsgs.add(msgId);
+  try {
+    sessionStorage.setItem('anon_reacted_msgs', JSON.stringify([...state.reactedMsgs].slice(-300)));
+  } catch {}
+  el.messages.querySelector(`[data-react-quick="${msgId}"]`)?.remove();
+}
+
 function updateReactionCounts(container, msgId, reactions) {
   if (!container) return;
+  const locked = state.reactedMsgs.has(msgId);
   container.innerHTML = '';
   for (const [emoji, count] of Object.entries(reactions || {})) {
     if (!count) continue;
@@ -201,7 +218,12 @@ function updateReactionCounts(container, msgId, reactions) {
     chip.type = 'button';
     chip.className = 'react-chip';
     chip.textContent = `${emoji} ${count}`;
-    chip.addEventListener('click', () => sendReaction(msgId, emoji));
+    if (locked) {
+      chip.disabled = true;
+      chip.style.cursor = 'default';
+    } else {
+      chip.addEventListener('click', () => sendReaction(msgId, emoji));
+    }
     container.append(chip);
   }
 }
@@ -217,6 +239,8 @@ function showTyping(username) {
 }
 
 async function sendReaction(id, emoji) {
+  if (state.reactedMsgs.has(id)) return;
+  markReacted(id);
   if (state.localMode) {
     const countsWrap = el.messages.querySelector(`[data-react-counts="${id}"]`);
     const saved = JSON.parse(localStorage.getItem('anon_room_demo_history') || '[]');
@@ -232,11 +256,16 @@ async function sendReaction(id, emoji) {
     return;
   }
   try {
-    await fetch('/api/react', {
+    const res = await fetch('/api/react', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: state.token, id, emoji }),
     });
+    if (res.ok) {
+      const data = await res.json();
+      const countsWrap = el.messages.querySelector(`[data-react-counts="${id}"]`);
+      updateReactionCounts(countsWrap, id, data.reactions);
+    }
   } catch {}
 }
 
