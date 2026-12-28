@@ -590,48 +590,90 @@ html, body {
 @media (max-width: 640px) {
   .app-shell {
     border-inline: none;
+    height: 100dvh;
   }
   .topbar {
-    flex-wrap: wrap;
     padding: 10px 12px;
     gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    font-size: 15px;
+  }
+  .subtitle {
+    font-size: 11px;
   }
   .identity-bar {
     width: 100%;
     justify-content: space-between;
   }
+  .identity-pill {
+    padding: 5px 10px;
+    font-size: 12px;
+    max-width: calc(100% - 76px);
+  }
+  .identity-pill strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .messages {
-    padding: 14px 12px;
-    gap: 12px;
+    padding: 12px 10px;
+    gap: 10px;
   }
   .msg {
-    max-width: 90%;
+    max-width: 88%;
+  }
+  .msg-bubble {
+    padding: 9px 12px;
   }
   .msg-voice {
     min-width: 0;
-    width: min(240px, 72vw);
+    width: min(230px, 70vw);
   }
   .composer-wrap {
-    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
-    gap: 8px;
-  }
-  .composer {
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
     gap: 6px;
   }
-  .btn-icon {
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
+  .composer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "input send"
+      "tools tools";
+    gap: 8px;
+    align-items: center;
   }
   #msg-input {
+    grid-area: input;
+    width: 100%;
     font-size: 16px;
-    min-height: 40px;
-    padding: 9px 11px;
+    min-height: 42px;
+    padding: 10px 12px;
   }
   .send-btn {
-    height: 40px;
-    padding: 0 14px;
-    flex-shrink: 0;
+    grid-area: send;
+    height: 42px;
+    padding: 0 16px;
+  }
+  .composer-tools {
+    grid-area: tools;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .btn-icon {
+    width: 100%;
+    height: 38px;
+  }
+  .recording-bar, .pending-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .rec-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
   .identity-label {
     display: none;
