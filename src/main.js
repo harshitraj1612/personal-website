@@ -1,20 +1,26 @@
-import './style.css';
-import { createBackground } from './background.js';
+import './sky.css';
+import '../public/astronomy/atlas.css';
+import { setupAtlas } from '../public/astronomy/atlas.js';
+import { startSky } from './sky.js';
+import { setupIntro } from './intro.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const background = createBackground(document.querySelector('#background-canvas'), { reducedMotion: reduceMotion.matches });
+setupAtlas();
+setupIntro(reduceMotion);
+startSky(document.querySelector('#background-canvas'), reduceMotion);
 
 function createThemeToggle() {
   const root = document.documentElement;
   const button = document.querySelector('.theme-toggle');
   if (!button) return;
 
-  let transitioning = false;
+  const lightLayer = document.querySelector('.starlight');
   const prefersReduced = () => reduceMotion.matches;
-  const currentTheme = () => (root.dataset.theme === 'light' ? 'light' : 'dark');
+  const currentTheme = () => (root.dataset.theme === 'glow' ? 'glow' : 'dark');
   const syncButton = () => {
-    const light = currentTheme() === 'light';
-    button.setAttribute('aria-label', `Switch to ${light ? 'dark' : 'light'} theme`);
+    const light = currentTheme() === 'glow';
+    button.title = light ? 'Return to night sky' : 'Turn on starlight';
+    button.setAttribute('aria-label', button.title);
     button.setAttribute('aria-pressed', String(light));
   };
 
@@ -31,53 +37,31 @@ function createThemeToggle() {
   const applyTheme = (next) => {
     root.dataset.theme = next;
     syncButton();
-    background.setTheme(next);
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = next === 'dark' ? '#000000' : '#fdf9f3';
+    if (themeColor) themeColor.content = next === 'dark' ? '#030815' : '#171932';
     try { localStorage.setItem('on-me-theme', next); } catch {}
   };
 
-  button.addEventListener('click', async () => {
-    if (transitioning) return;
-    const next = currentTheme() === 'dark' ? 'light' : 'dark';
-    const startTransition = document.startViewTransition;
-    if (prefersReduced() || typeof startTransition !== 'function') {
+  // Reveal only the illumination layer so the moving sky and text never freeze.
+  let ripple;
+  button.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'glow' : 'dark';
+    if (prefersReduced() || !lightLayer.animate) {
       applyTheme(next);
       return;
     }
-
-    transitioning = true;
-    let waveAnimation;
-    root.classList.toggle('todark', next === 'dark');
-    try {
-      const transition = startTransition.call(document, () => applyTheme(next));
-      await transition.ready;
-
-      const buttonBox = button.getBoundingClientRect();
-      const x = buttonBox.left + buttonBox.width / 2;
-      const y = buttonBox.top + buttonBox.height / 2;
-      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.1;
-      const frames = [];
-      for (let index = 0; index <= 30; index += 1) {
-        const progress = index / 30;
-        const currentRadius = next === 'light' ? radius * progress : radius * (1 - progress);
-        frames.push({ clipPath: wave(currentRadius, x, y, progress * 10) });
-      }
-
-      waveAnimation = root.animate(frames, {
-        duration: 2000,
-        easing: 'ease-in-out',
-        fill: 'both',
-        pseudoElement: `::view-transition-${next === 'light' ? 'new' : 'old'}(root)`,
-      });
-      await transition.finished;
-    } catch {
-      // The theme update callback still applies if a transition is interrupted.
-    } finally {
-      waveAnimation?.cancel();
-      root.classList.remove('todark');
-      transitioning = false;
-    }
+    if (ripple?.playState === 'running') return;
+    const box = button.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.1;
+    const frames = Array.from({ length: 31 }, (_, i) => ({
+      clipPath: wave(radius * i / 30, x, y, i / 3), opacity: 1
+    }));
+    ripple = lightLayer.animate(frames, {
+      duration: 1550, direction: next === 'dark' ? 'reverse' : 'normal', easing: 'ease-in-out'
+    });
+    ripple.finished.then(() => applyTheme(next)).catch(() => applyTheme(next));
   });
   syncButton();
 }
@@ -98,7 +82,6 @@ if (reduceMotion.matches || !('IntersectionObserver' in window)) {
 }
 
 reduceMotion.addEventListener?.('change', ({ matches }) => {
-  background.setReducedMotion(matches);
   if (matches) revealAll();
 });
 
@@ -121,28 +104,3 @@ function createContactRevealControls() {
 }
 
 createContactRevealControls();
-
-function createCursorGlow() {
-  if (reduceMotion.matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  const glow = document.createElement('div');
-  glow.className = 'cursor-glow';
-  glow.setAttribute('aria-hidden', 'true');
-  document.body.append(glow);
-  let frame = 0;
-  let x = 0;
-  let y = 0;
-  window.addEventListener('pointermove', (event) => {
-    x = event.clientX;
-    y = event.clientY;
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      glow.style.left = `${x}px`;
-      glow.style.top = `${y}px`;
-      glow.classList.add('is-active');
-      frame = 0;
-    });
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => glow.classList.remove('is-active'));
-}
-
-createCursorGlow();

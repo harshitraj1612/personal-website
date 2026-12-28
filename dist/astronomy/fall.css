@@ -1,0 +1,24 @@
+.fall-text { display:inline; }
+.fall-word { display:inline-block; white-space:nowrap }
+.falling-letter { display:inline-block; }
+.fall-word:not(.started, .landed) { opacity:0 }
+.fall-word.started .falling-letter {
+  animation:puzzle-fall var(--fall-time, 1050ms) var(--delay) cubic-bezier(.35,0,.66,1) both paused;
+}
+.fall-word.playing .falling-letter { animation-play-state:running }
+.falling-letter { pointer-events:none }
+.button.assembling:focus-visible { background:var(--panel-bg) }
+.button.assembling:focus-visible :is(.fall-word,.falling-letter) { opacity:1!important; transform:none!important }
+@keyframes puzzle-fall {
+  0% { opacity:0; transform:translateY(var(--drop, -90px)) rotate(-12deg) scale(.87) }
+  40% { opacity:1 }
+  81% { transform:translateY(.055em) rotate(2deg) }
+  92% { transform:translateY(-.04em) }
+  100% { opacity:1; transform:none }
+}
+
+.fall-word.started:not(.playing) .falling-letter { visibility:hidden }
+a:focus-visible .fall-word, a:focus-visible .falling-letter { visibility:visible!important; opacity:1!important; transform:none!important }
+@media(prefers-reduced-motion:reduce) {
+  .fall-word.started .falling-letter { animation:none }
+}

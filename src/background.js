@@ -1,8 +1,8 @@
 export const BACKGROUND_SETTINGS = Object.freeze({
   maxDpr: 1.5,
   fps: 24,
-  desktopStars: 80,
-  mobileStars: 32,
+  desktopStars: 150,
+  mobileStars: 64,
   desktopRoseHeight: 0.8,
   desktopRoseWidth: 0.7,
   mobileRoseHeight: 0.65,
@@ -171,6 +171,8 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
   let roseGlyphs = [];
   let lastRoseGlyphBlend = -1;
   let roseElapsedMs = 0;
+  let pointerX = -1000;
+  let pointerY = -1000;
 
   const seedStars = () => {
     const count = matchMedia('(max-width: 760px)').matches
@@ -228,7 +230,7 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
     const rotation = reduced ? 0 : (elapsedMs / 80000) * Math.PI * 2;
     const cos = Math.cos(rotation);
     const sin = Math.sin(rotation);
-    const roseOpacity = 0.55 + (0.4 - 0.55) * blend;
+    const roseOpacity = 0.9 + (0.72 - 0.9) * blend;
 
     for (const item of projectedRosePoints) {
       item.x = item.point.X * cos - item.point.Z * sin;
@@ -241,8 +243,16 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
       const perspective = 1 + item.z * 0.08;
       const symbolIndex = roseSymbolIndex.get(item.point.symbol);
       const glyph = roseGlyphs[item.point.color][symbolIndex];
-      const drawX = centerX + item.x * scale * perspective;
-      const drawY = centerY - (y + 0.4) * scale * perspective;
+      let drawX = centerX + item.x * scale * perspective;
+      let drawY = centerY - (y + 0.4) * scale * perspective;
+      const dx = drawX - pointerX;
+      const dy = drawY - pointerY;
+      const distance = Math.hypot(dx, dy);
+      if (distance < 92 && distance > 0) {
+        const push = (1 - distance / 92) ** 2 * 18;
+        drawX += (dx / distance) * push;
+        drawY += (dy / distance) * push;
+      }
       const depthAlpha = roseOpacity * clamp(0.68 + item.z * 0.38, 0.25, 1);
       ctx.globalAlpha = depthAlpha;
       ctx.drawImage(glyph.canvas, drawX - glyph.x * perspective, drawY - glyph.y * perspective, glyph.width * perspective, glyph.height * perspective);
@@ -264,8 +274,18 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
 
       const twinkle = reduced ? 0.82 : 0.76 + Math.sin(now * 0.001 * star.twinkleSpeed + star.phase) * 0.24;
       const size = star.size * (star.kind === 2 ? 1.5 : 1.1);
-      const x = star.x - size * 3;
-      const y = star.y - size * 3;
+      let starX = star.x;
+      let starY = star.y;
+      const pushX = starX - pointerX;
+      const pushY = starY - pointerY;
+      const pointerDistance = Math.hypot(pushX, pushY);
+      if (pointerDistance < 92 && pointerDistance > 0) {
+        const push = (1 - pointerDistance / 92) ** 2 * 18;
+        starX += (pushX / pointerDistance) * push;
+        starY += (pushY / pointerDistance) * push;
+      }
+      const x = starX - size * 3;
+      const y = starY - size * 3;
       const sprite = starSprites.dark[star.color][star.kind];
       const lightIndex = star.color === 2 ? 2 : 0;
       const lightSprite = starSprites.light[lightIndex][star.kind];
@@ -328,6 +348,10 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
   };
 
   resize();
+  const onPointerMove = (event) => { pointerX = event.clientX; pointerY = event.clientY; };
+  const onPointerLeave = () => { pointerX = -1000; pointerY = -1000; };
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  document.addEventListener('pointerleave', onPointerLeave);
   window.addEventListener('resize', resize, { passive: true });
   document.addEventListener('visibilitychange', onVisibility);
   if (reduced) draw(performance.now(), 0);
@@ -357,6 +381,8 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
     },
     destroy() {
       cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);
       ctx.clearRect(0, 0, width, height);
