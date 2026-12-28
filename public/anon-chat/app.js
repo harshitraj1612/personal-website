@@ -151,6 +151,9 @@ function renderMessage(msg) {
 
   item.append(meta, bubble);
   el.messages.append(item);
+  while (el.messages.querySelectorAll('.msg').length > 300) {
+    el.messages.querySelector('.msg')?.remove();
+  }
   el.messages.scrollTop = el.messages.scrollHeight;
 }
 
@@ -261,11 +264,18 @@ async function uploadBlob(blob, filename, mime, kind) {
 
 function stageFile(file) {
   if (!file) return;
-  if (file.size > 50 * 1024 * 1024) {
-    showToast('Max file size is 50 MB.');
+  const kind = inferKind(file);
+  const maxByKind = {
+    photo: 5 * 1024 * 1024,
+    video: 50 * 1024 * 1024,
+    voice: 10 * 1024 * 1024,
+    file: 25 * 1024 * 1024,
+  };
+  const limit = maxByKind[kind] || 25 * 1024 * 1024;
+  if (file.size > limit) {
+    showToast(`Max ${kind} size is ${Math.round(limit / (1024 * 1024))} MB.`);
     return;
   }
-  const kind = inferKind(file);
   state.pendingAttachment = { file, kind };
   el.pendingKind.textContent = kind.toUpperCase();
   el.pendingName.textContent = file.name;
