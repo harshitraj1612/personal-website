@@ -23,7 +23,6 @@
           <span class="identity-label">You are</span>
           <strong id="identity-name">Connecting…</strong>
         </div>
-        <a class="btn-ghost" href="/">← Portfolio</a>
         <button class="btn-ghost" id="new-id-btn" type="button" title="Request a new anonymous username from the server">
           New ID
         </button>
@@ -40,9 +39,25 @@
           <p>No messages yet. Say hello or drop a photo, video, voice note, or file.</p>
         </div>
       </div>
+      <button class="scroll-bottom-btn" id="scroll-bottom-btn" type="button" hidden>↓ New messages</button>
     </main>
 
     <footer class="composer-wrap">
+      <div class="typing-indicator" id="typing-indicator" hidden>
+        <span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="typing-text"></span>
+      </div>
+
+      <div class="emoji-bar" id="emoji-bar" hidden>
+        <button type="button" class="emoji-pick">🔥</button>
+        <button type="button" class="emoji-pick">✨</button>
+        <button type="button" class="emoji-pick">😂</button>
+        <button type="button" class="emoji-pick">❤️</button>
+        <button type="button" class="emoji-pick">👀</button>
+        <button type="button" class="emoji-pick">🚀</button>
+        <button type="button" class="emoji-pick">👏</button>
+        <button type="button" class="emoji-pick">🎧</button>
+      </div>
       <div class="pending-bar" id="pending-bar" hidden>
         <div class="pending-info">
           <span class="pending-badge" id="pending-kind">FILE</span>
@@ -77,6 +92,9 @@
           </button>
           <button class="btn-icon" id="voice-btn" type="button" title="Record voice message" aria-label="Record voice message">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </button>
+          <button class="btn-icon" id="emoji-btn" type="button" title="Insert emoji" aria-label="Insert emoji">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
           </button>
         </div>
 

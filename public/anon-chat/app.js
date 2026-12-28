@@ -11,6 +11,8 @@ const state = {
   recStart: 0,
   recTimerId: 0,
   recCancelled: false,
+  typingTimer: 0,
+  lastTypingSent: 0,
 };
 
 const el = {
@@ -29,6 +31,11 @@ const el = {
   photoVideoBtn: document.getElementById('photo-video-btn'),
   fileBtn: document.getElementById('file-btn'),
   voiceBtn: document.getElementById('voice-btn'),
+  emojiBtn: document.getElementById('emoji-btn'),
+  emojiBar: document.getElementById('emoji-bar'),
+  typingIndicator: document.getElementById('typing-indicator'),
+  typingText: document.getElementById('typing-text'),
+  scrollBottomBtn: document.getElementById('scroll-bottom-btn'),
   pendingBar: document.getElementById('pending-bar'),
   pendingKind: document.getElementById('pending-kind'),
   pendingName: document.getElementById('pending-name'),
@@ -150,11 +157,102 @@ function renderMessage(msg) {
   }
 
   item.append(meta, bubble);
+
+  const reactRow = document.createElement('div');
+  reactRow.className = 'msg-reactions';
+  const countsWrap = document.createElement('div');
+  countsWrap.className = 'msg-reactions';
+  countsWrap.dataset.reactCounts = msg.id;
+  updateReactionCounts(countsWrap, msg.id, msg.reactions || {});
+
+  const quick = document.createElement('div');
+  quick.className = 'react-quick';
+  ['❤️', '😂', '🔥', '👍'].forEach((emoji) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'react-add';
+    btn.textContent = emoji;
+    btn.title = `React with ${emoji}`;
+    btn.addEventListener('click', () => sendReaction(msg.id, emoji));
+    quick.append(btn);
+  });
+  reactRow.append(countsWrap, quick);
+  item.append(reactRow);
+
+  const nearBottom = el.messages.scrollHeight - el.messages.scrollTop - el.messages.clientHeight < 120;
   el.messages.append(item);
   while (el.messages.querySelectorAll('.msg').length > 300) {
     el.messages.querySelector('.msg')?.remove();
   }
-  el.messages.scrollTop = el.messages.scrollHeight;
+  if (nearBottom || msg.username === state.username) {
+    el.messages.scrollTop = el.messages.scrollHeight;
+    el.scrollBottomBtn.hidden = true;
+  } else {
+    el.scrollBottomBtn.hidden = false;
+  }
+}
+
+function updateReactionCounts(container, msgId, reactions) {
+  if (!container) return;
+  container.innerHTML = '';
+  for (const [emoji, count] of Object.entries(reactions || {})) {
+    if (!count) continue;
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'react-chip';
+    chip.textContent = `${emoji} ${count}`;
+    chip.addEventListener('click', () => sendReaction(msgId, emoji));
+    container.append(chip);
+  }
+}
+
+function showTyping(username) {
+  if (!username || username === state.username) return;
+  el.typingText.textContent = `${username} is typing…`;
+  el.typingIndicator.hidden = false;
+  clearTimeout(state.typingTimer);
+  state.typingTimer = setTimeout(() => {
+    el.typingIndicator.hidden = true;
+  }, 2400);
+}
+
+async function sendReaction(id, emoji) {
+  if (state.localMode) {
+    const countsWrap = el.messages.querySelector(`[data-react-counts="${id}"]`);
+    const saved = JSON.parse(localStorage.getItem('anon_room_demo_history') || '[]');
+    const target = saved.find((m) => m.id === id);
+    const reactions = target?.reactions || {};
+    reactions[emoji] = (reactions[emoji] || 0) + 1;
+    if (target) {
+      target.reactions = reactions;
+      try { localStorage.setItem('anon_room_demo_history', JSON.stringify(saved)); } catch {}
+    }
+    updateReactionCounts(countsWrap, id, reactions);
+    state.channel?.postMessage({ type: 'react', id, reactions });
+    return;
+  }
+  try {
+    await fetch('/api/react', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: state.token, id, emoji }),
+    });
+  } catch {}
+}
+
+function notifyTyping() {
+  const now = Date.now();
+  if (now - state.lastTypingSent < 1500) return;
+  state.lastTypingSent = now;
+  if (state.localMode) {
+    state.channel?.postMessage({ type: 'typing', username: state.username });
+    return;
+  }
+  fetch('/api/typing', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: state.token }),
+  }).catch(() => {});
 }
 
 const LOCAL_ADJ = ['Silent', 'Velvet', 'Neon', 'Cosmic', 'Obsidian', 'Silver', 'Lunar', 'Crimson', 'Cobalt', 'Amber'];
@@ -186,6 +284,11 @@ function initLocalMode(forceNew = false) {
     state.channel = new BroadcastChannel('anon-room-demo');
     state.channel.onmessage = (e) => {
       if (e.data?.type === 'message') renderMessage(e.data.msg);
+      if (e.data?.type === 'typing') showTyping(e.data.username);
+      if (e.data?.type === 'react') {
+        const countsWrap = el.messages.querySelector(`[data-react-counts="${e.data.id}"]`);
+        updateReactionCounts(countsWrap, e.data.id, e.data.reactions);
+      }
     };
   }
 
@@ -405,6 +508,29 @@ el.msgInput.addEventListener('keydown', (e) => {
 el.msgInput.addEventListener('input', () => {
   el.msgInput.style.height = 'auto';
   el.msgInput.style.height = `${Math.min(el.msgInput.scrollHeight, 130)}px`;
+  if (el.msgInput.value.trim()) notifyTyping();
+});
+
+el.emojiBtn?.addEventListener('click', () => {
+  el.emojiBar.hidden = !el.emojiBar.hidden;
+});
+
+el.emojiBar?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.emoji-pick');
+  if (!btn) return;
+  el.msgInput.value += btn.textContent;
+  el.msgInput.focus();
+  notifyTyping();
+});
+
+el.scrollBottomBtn?.addEventListener('click', () => {
+  el.messages.scrollTop = el.messages.scrollHeight;
+  el.scrollBottomBtn.hidden = true;
+});
+
+el.messages.addEventListener('scroll', () => {
+  const nearBottom = el.messages.scrollHeight - el.messages.scrollTop - el.messages.clientHeight < 80;
+  if (nearBottom) el.scrollBottomBtn.hidden = true;
 });
 
 el.msgInput.addEventListener('paste', (e) => {
