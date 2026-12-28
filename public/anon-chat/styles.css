@@ -470,12 +470,50 @@ html, body {
 }
 
 @media (max-width: 640px) {
+  .app-shell {
+    border-inline: none;
+  }
   .topbar {
     flex-wrap: wrap;
-    padding: 12px 14px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .identity-bar {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .messages {
+    padding: 14px 12px;
+    gap: 12px;
   }
   .msg {
-    max-width: 88%;
+    max-width: 90%;
+  }
+  .msg-voice {
+    min-width: 0;
+    width: min(240px, 72vw);
+  }
+  .composer-wrap {
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .composer {
+    gap: 6px;
+  }
+  .btn-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  #msg-input {
+    font-size: 16px;
+    min-height: 40px;
+    padding: 9px 11px;
+  }
+  .send-btn {
+    height: 40px;
+    padding: 0 14px;
+    flex-shrink: 0;
   }
   .identity-label {
     display: none;
