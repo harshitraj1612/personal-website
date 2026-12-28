@@ -22,5 +22,4 @@ await esbuild.build({
 await cp(path.join(root, 'index.html'), path.join(output, 'index.html'));
 await cp(path.join(root, 'public/symbol-portrait.webp'), path.join(output, 'symbol-portrait.webp'));
 await cp(path.join(root, 'public/harshit-portrait.jpg'), path.join(output, 'harshit-portrait.jpg'));
-await cp(path.join(root, 'public/harshit-cutout.png'), path.join(output, 'harshit-cutout.png'));
 console.log('Built static site in dist/.');
