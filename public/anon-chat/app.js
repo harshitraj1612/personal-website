@@ -188,6 +188,15 @@ function initLocalMode(forceNew = false) {
       if (e.data?.type === 'message') renderMessage(e.data.msg);
     };
   }
+
+  let localHistory = [];
+  try { localHistory = JSON.parse(localStorage.getItem('anon_room_demo_history') || '[]'); } catch {}
+  el.messages.innerHTML = '';
+  if (el.emptyState) {
+    el.messages.append(el.emptyState);
+    el.emptyState.hidden = localHistory.length > 0;
+  }
+  localHistory.slice(-100).forEach(renderMessage);
 }
 
 async function joinRoom(forceNew = false) {
@@ -312,6 +321,11 @@ async function sendCurrentMessage(extraAttachment = null) {
         ts: Date.now(),
       };
       renderMessage(msg);
+      try {
+        const saved = JSON.parse(localStorage.getItem('anon_room_demo_history') || '[]');
+        const next = [...saved, msg].slice(-100);
+        localStorage.setItem('anon_room_demo_history', JSON.stringify(next));
+      } catch {}
       state.channel?.postMessage({ type: 'message', msg });
     } else {
       const res = await fetch('/api/message', {
