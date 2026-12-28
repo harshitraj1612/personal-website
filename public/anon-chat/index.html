@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AnonRoom — Anonymous Live Chat</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <div>
+          <h1>AnonRoom</h1>
+          <p class="subtitle"><span id="online-count">1</span> online · end-to-end ephemeral</p>
+        </div>
+      </div>
+
+      <div class="identity-bar">
+        <div class="identity-pill" title="Assigned by server">
+          <span class="identity-dot" id="identity-dot"></span>
+          <span class="identity-label">You are</span>
+          <strong id="identity-name">Connecting…</strong>
+        </div>
+        <a class="btn-ghost" href="/">← Portfolio</a>
+        <button class="btn-ghost" id="new-id-btn" type="button" title="Request a new anonymous username from the server">
+          New ID
+        </button>
+      </div>
+    </header>
+
+    <main class="chat-stage" id="drop-zone">
+      <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+        <div class="drop-card">Drop photo, video, or file to attach</div>
+      </div>
+
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="empty-state" id="empty-state">
+          <p>No messages yet. Say hello or drop a photo, video, voice note, or file.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="composer-wrap">
+      <div class="pending-bar" id="pending-bar" hidden>
+        <div class="pending-info">
+          <span class="pending-badge" id="pending-kind">FILE</span>
+          <span class="pending-name" id="pending-name"></span>
+          <span class="pending-size" id="pending-size"></span>
+        </div>
+        <button class="btn-icon" id="clear-pending" type="button" aria-label="Remove attachment">✕</button>
+      </div>
+
+      <div class="recording-bar" id="recording-bar" hidden>
+        <div class="rec-status">
+          <span class="rec-dot"></span>
+          <span>Recording voice note…</span>
+          <strong id="rec-timer">0:00</strong>
+        </div>
+        <div class="rec-actions">
+          <button class="btn-ghost" id="cancel-rec-btn" type="button">Cancel</button>
+          <button class="btn-primary" id="stop-rec-btn" type="button">Send Voice</button>
+        </div>
+      </div>
+
+      <form class="composer" id="composer">
+        <input type="file" id="media-input" accept="image/*,video/*" hidden />
+        <input type="file" id="file-input" hidden />
+
+        <div class="composer-tools">
+          <button class="btn-icon" id="photo-video-btn" type="button" title="Send photo or video" aria-label="Send photo or video">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m21 15-5-5L5 19"/></svg>
+          </button>
+          <button class="btn-icon" id="file-btn" type="button" title="Send any file" aria-label="Send any file">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <button class="btn-icon" id="voice-btn" type="button" title="Record voice message" aria-label="Record voice message">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </button>
+        </div>
+
+        <textarea id="msg-input" rows="1" placeholder="Write an anonymous message… (Enter to send)" maxlength="4000"></textarea>
+
+        <button class="btn-primary send-btn" id="send-btn" type="submit">Send</button>
+      </form>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close preview">✕</button>
+    <img id="lightbox-img" alt="Full size preview" />
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

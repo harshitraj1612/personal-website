@@ -24,4 +24,6 @@ await cp(path.join(root, 'astronomy-demo.html'), path.join(output, 'astronomy-de
 await cp(path.join(root, "public/astronomy"), path.join(output, "astronomy"), { recursive: true });
 await cp(path.join(root, 'public/symbol-portrait.webp'), path.join(output, 'symbol-portrait.webp'));
 await cp(path.join(root, 'public/python-concepts-mark.svg'), path.join(output, 'assets/python-concepts-mark.svg'));
+await cp(path.join(root, 'public/anon-chat-mark.svg'), path.join(output, 'assets/anon-chat-mark.svg'));
+await cp(path.join(root, 'public/anon-chat'), path.join(output, 'anon-chat'), { recursive: true });
 console.log('Built static site in dist/.');
