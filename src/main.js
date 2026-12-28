@@ -121,3 +121,28 @@ function createContactRevealControls() {
 }
 
 createContactRevealControls();
+
+function createCursorGlow() {
+  if (reduceMotion.matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const glow = document.createElement('div');
+  glow.className = 'cursor-glow';
+  glow.setAttribute('aria-hidden', 'true');
+  document.body.append(glow);
+  let frame = 0;
+  let x = 0;
+  let y = 0;
+  window.addEventListener('pointermove', (event) => {
+    x = event.clientX;
+    y = event.clientY;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      glow.style.left = `${x}px`;
+      glow.style.top = `${y}px`;
+      glow.classList.add('is-active');
+      frame = 0;
+    });
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => glow.classList.remove('is-active'));
+}
+
+createCursorGlow();
