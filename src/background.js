@@ -1,8 +1,8 @@
 export const BACKGROUND_SETTINGS = Object.freeze({
   maxDpr: 1.5,
-  fps: 30,
-  desktopStars: 180,
-  mobileStars: 70,
+  fps: 24,
+  desktopStars: 80,
+  mobileStars: 32,
   desktopRoseHeight: 0.8,
   desktopRoseWidth: 0.7,
   mobileRoseHeight: 0.65,
@@ -91,11 +91,11 @@ function createRosePoints() {
 
   [[3, 0.16, 0.95], [3, 0.28, 0.98], [4, 0.4, 0.94], [4, 0.52, 0.86], [5, 0.64, 0.72], [5, 0.78, 0.52]].forEach(([count, radius, height], ring) => {
     for (let petal = 0; petal < count; petal += 1) {
-      for (let along = 0; along <= 10; along += 1) {
-        for (let across = -8; across <= 8; across += 1) {
-          const u = along / 10;
-          const v = across / 8;
-          const edge = along === 10 || (Math.abs(across) === 8 && along > 3);
+      for (let along = 0; along <= 8; along += 1) {
+        for (let across = -6; across <= 6; across += 1) {
+          const u = along / 8;
+          const v = across / 6;
+          const edge = along === 8 || (Math.abs(across) === 6 && along > 3);
           if (!edge && (along + across) % 2) continue;
           const angle = (petal * Math.PI * 2) / count + ring * 0.9 + v * 3.8 / count * (0.35 + 0.65 * Math.sin(u * 2));
           const rr = radius * Math.pow(Math.sin(u * 1.57), 0.6) + (ring > 3 ? Math.pow(u, 5) * 0.14 : 0);
@@ -142,6 +142,7 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
 
   const rosePoints = createRosePoints();
   const roseSymbols = [...new Set(rosePoints.map((point) => point.symbol))];
+  const projectedRosePoints = rosePoints.map((point) => ({ point, x: 0, z: 0 }));
   const roseSymbolIndex = new Map(roseSymbols.map((symbol, index) => [symbol, index]));
   const darkStarColors = ['#ffffff', '#d9b3ff', '#ff5a6e'].map(hexRgb);
   const lightStarColors = ['#7656a8', '#7656a8', '#9b0d22'].map(hexRgb);
@@ -229,13 +230,13 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
     const sin = Math.sin(rotation);
     const roseOpacity = 0.55 + (0.4 - 0.55) * blend;
 
-    const projected = rosePoints.map((point) => ({
-      point,
-      x: point.X * cos - point.Z * sin,
-      z: point.X * sin + point.Z * cos,
-    })).sort((a, b) => a.z - b.z);
+    for (const item of projectedRosePoints) {
+      item.x = item.point.X * cos - item.point.Z * sin;
+      item.z = item.point.X * sin + item.point.Z * cos;
+    }
+    projectedRosePoints.sort((a, b) => a.z - b.z);
 
-    for (const item of projected) {
+    for (const item of projectedRosePoints) {
       const y = item.point.Y + item.z * 0.22;
       const perspective = 1 + item.z * 0.08;
       const symbolIndex = roseSymbolIndex.get(item.point.symbol);

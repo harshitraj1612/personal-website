@@ -54,10 +54,6 @@ section { border-color: var(--line); background: transparent; }
 #background-canvas {
   position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none; background: transparent;
 }
-#portrait-tiles { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; background: transparent; }
-#portrait-tiles.is-active { display: block; }
-.portrait.is-loading { visibility: hidden; }
-.portrait.shatter-hidden { visibility: hidden; }
 .cursor-ring, .scroll-progress, .particle-field { display: none !important; }
 
 .hero:after { color: transparent; -webkit-text-stroke-color: #a30f2620; animation: none; }
