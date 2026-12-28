@@ -28,6 +28,7 @@ function createPortraitShatter() {
   let tiles = [];
   let imageReady = false;
   let decodeRequested = false;
+  let displayedSource = image.currentSrc || image.src;
 
   const randomFrom = (seed) => {
     let value = seed >>> 0;
@@ -79,7 +80,7 @@ function createPortraitShatter() {
     source.height = Math.max(1, Math.round(box.height * dpr));
     sourceCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sourceCtx.clearRect(0, 0, box.width, box.height);
-    sourceCtx.filter = document.documentElement.dataset.theme === 'light' ? 'brightness(0.68)' : 'none';
+    sourceCtx.filter = 'none';
     const scale = Math.min(imageBox.width / image.naturalWidth, imageBox.height / image.naturalHeight);
     const drawWidth = image.naturalWidth * scale;
     const drawHeight = image.naturalHeight * scale;
@@ -176,7 +177,12 @@ function createPortraitShatter() {
     });
   };
 
-  image.addEventListener('load', decodeImage, { once: true });
+  image.addEventListener('load', () => {
+    imageReady = false;
+    decodeRequested = false;
+    displayedSource = image.currentSrc || image.src;
+    decodeImage();
+  });
   image.addEventListener('error', () => {
     figure.classList.add('is-loading');
   }, { once: true });
@@ -190,8 +196,18 @@ function createPortraitShatter() {
   return {
     update,
     refreshTheme() {
-      paintSource();
-      render();
+      const nextSource = document.documentElement.dataset.theme === 'light' ? image.dataset.lightSrc : image.dataset.darkSrc;
+      if (nextSource && new URL(nextSource, location.href).href !== displayedSource) {
+        imageReady = false;
+        figure.classList.add('is-loading');
+        image.src = nextSource;
+        displayedSource = image.currentSrc || image.src;
+        decodeRequested = false;
+        decodeImage();
+      } else {
+        paintSource();
+        render();
+      }
     },
     setReducedMotion(value) {
       reduced = value;
@@ -279,7 +295,85 @@ function createThemeToggle() {
   syncButton();
 }
 
+function createPhoneReveal() {
+  const button = document.querySelector('.phone-reveal');
+  const value = document.querySelector('#phone-value');
+  const link = document.querySelector('#phone-link');
+  if (!button || !value || !link) return;
+  const numberParts = ['9955', '115', '728'];
+  let hideTimer = 0;
+  const hide = () => {
+    window.clearTimeout(hideTimer);
+    link.removeAttribute('href');
+    link.textContent = '';
+    link.hidden = true;
+    value.hidden = false;
+    button.setAttribute('aria-label', 'Show phone number');
+    button.setAttribute('aria-pressed', 'false');
+  };
+  button.addEventListener('click', () => {
+    if (!link.hidden) {
+      hide();
+      return;
+    }
+    const number = numberParts.join('');
+    value.hidden = true;
+    link.textContent = number;
+    link.href = `tel:${number}`;
+    link.hidden = false;
+    button.setAttribute('aria-label', 'Hide phone number');
+    button.setAttribute('aria-pressed', 'true');
+    window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(hide, 10000);
+  });
+}
+
+function createWritingReveal() {
+  const pieces = [...document.querySelectorAll('.reveal-writing')];
+  for (const element of pieces) {
+    const text = element.textContent.trim().replace(/\s+/g, ' ');
+    element.setAttribute('aria-label', text);
+    element.replaceChildren(...text.split(' ').map((word, index) => {
+      const span = document.createElement('span');
+      span.className = 'writing-word';
+      span.textContent = word;
+      span.setAttribute('aria-hidden', 'true');
+      span.style.setProperty('--word-index', index);
+      return span;
+    }));
+  }
+  if (reduceMotion.matches || !('IntersectionObserver' in window)) {
+    pieces.forEach((element) => element.classList.add('is-written'));
+    document.querySelectorAll('main section').forEach((section) => section.classList.add('is-visible'));
+    return;
+  }
+  document.body.classList.add('has-reveal');
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-written');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.18, rootMargin: '0px 0px -4% 0px' });
+  pieces.forEach((element) => observer.observe(element));
+  const sections = [...document.querySelectorAll('main section')];
+  const sectionObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-visible');
+      sectionObserver.unobserve(entry.target);
+    }
+  }, { threshold: 0.08, rootMargin: '0px 0px -3% 0px' });
+  sections.forEach((section) => sectionObserver.observe(section));
+  reduceMotion.addEventListener?.('change', ({ matches }) => {
+    if (!matches) return;
+    pieces.forEach((element) => element.classList.add('is-written'));
+    sections.forEach((section) => section.classList.add('is-visible'));
+  });
+}
+
 const portrait = createPortraitShatter();
+portrait.refreshTheme();
 const updateScrollEffects = () => {
   const hero = document.querySelector('#home');
   const heroTop = hero.getBoundingClientRect().top;
@@ -315,3 +409,5 @@ reduceMotion.addEventListener?.('change', ({ matches }) => {
 
 updateScrollEffects();
 createThemeToggle();
+createPhoneReveal();
+createWritingReveal();

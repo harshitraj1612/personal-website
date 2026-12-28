@@ -1,8 +1,8 @@
 export const BACKGROUND_SETTINGS = Object.freeze({
   maxDpr: 1.5,
   fps: 30,
-  desktopStars: 180,
-  mobileStars: 70,
+  desktopStars: 90,
+  mobileStars: 35,
   desktopRoseHeight: 0.8,
   desktopRoseWidth: 0.7,
   mobileRoseHeight: 0.65,
@@ -16,7 +16,7 @@ const rgbMix = (from, to, amount) => from.map((value, index) => Math.round(value
 const rgbaString = (rgb, alpha) => `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
 
 const DARK_ROSE = ['#ff6b81', '#8c0c22', '#c8102e', '#2fa84f', '#8be59a', '#3fbf62'].map(hexRgb);
-const LIGHT_ROSE = ['#c94a5d', '#68091a', '#a20d27', '#1e7135', '#6fac7b', '#2d8a48'].map(hexRgb);
+const LIGHT_ROSE = ['#a83249', '#6f1630', '#963148', '#315d42', '#4d765b', '#39664a'].map(hexRgb);
 
 function makeRoseGlyph(symbol, color, fontSize, dpr) {
   const measure = document.createElement('canvas').getContext('2d');
@@ -170,6 +170,20 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
   let roseGlyphs = [];
   let lastRoseGlyphBlend = -1;
   let roseElapsedMs = 0;
+  let pointerTarget = null;
+  let pointerX = centerX;
+  let pointerY = centerY;
+  let pointerStrength = 0;
+  const canRespondToPointer = () => !reduced && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const onPointerMove = (event) => {
+    if (!canRespondToPointer()) return;
+    pointerTarget = { x: event.clientX, y: event.clientY };
+  };
+  const onPointerLeave = () => { pointerTarget = null; };
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerout', (event) => {
+    if (!event.relatedTarget) onPointerLeave();
+  }, { passive: true });
 
   const seedStars = () => {
     const count = matchMedia('(max-width: 760px)').matches
@@ -178,10 +192,10 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
     stars = Array.from({ length: count }, () => ({
       x: random() * width,
       y: random() * height,
-      speed: 5 + random() * 13,
+      speed: 2 + random() * 5,
       drift: (random() - 0.5) * 7,
       phase: random() * Math.PI * 2,
-      twinkleSpeed: 0.7 + random() * 1.4,
+      twinkleSpeed: 0.25 + random() * 0.5,
       brightness: 0.48 + random() * 0.45,
       size: 1 + random() * 2,
       color: Math.floor(random() * 3),
@@ -224,7 +238,13 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
   };
 
   const drawRose = (elapsedMs, blend) => {
-    const rotation = reduced ? 0 : (elapsedMs / 40000) * Math.PI * 2;
+    const rotation = (elapsedMs / (reduced ? 300000 : 120000)) * Math.PI * 2;
+    const targetStrength = pointerTarget && canRespondToPointer() ? 1 : 0;
+    pointerStrength += (targetStrength - pointerStrength) * 0.08;
+    if (pointerTarget) {
+      pointerX += (pointerTarget.x - pointerX) * 0.12;
+      pointerY += (pointerTarget.y - pointerY) * 0.12;
+    }
     const cos = Math.cos(rotation);
     const sin = Math.sin(rotation);
     const roseOpacity = 0.55 + (0.4 - 0.55) * blend;
@@ -240,8 +260,18 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
       const perspective = 1 + item.z * 0.08;
       const symbolIndex = roseSymbolIndex.get(item.point.symbol);
       const glyph = roseGlyphs[item.point.color][symbolIndex];
-      const drawX = centerX + item.x * scale * perspective;
-      const drawY = centerY - (y + 0.4) * scale * perspective;
+      let drawX = centerX + item.x * scale * perspective;
+      let drawY = centerY - (y + 0.4) * scale * perspective;
+      if (pointerStrength > 0.002 && item.point.Y > -0.1) {
+        const dx = drawX - pointerX;
+        const dy = drawY - pointerY;
+        const distance = Math.hypot(dx, dy);
+        const influence = pointerStrength * Math.max(0, 1 - distance / 145);
+        if (influence > 0) {
+          drawX += (dx / Math.max(distance, 1)) * influence * 5;
+          drawY += (dy / Math.max(distance, 1)) * influence * 5;
+        }
+      }
       const depthAlpha = roseOpacity * clamp(0.68 + item.z * 0.38, 0.25, 1);
       ctx.globalAlpha = depthAlpha;
       ctx.drawImage(glyph.canvas, drawX - glyph.x * perspective, drawY - glyph.y * perspective, glyph.width * perspective, glyph.height * perspective);
@@ -274,8 +304,10 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
         ctx.drawImage(sprite, x, y, size * 6, size * 6);
       }
       if (blend > 0.001) {
-        ctx.globalAlpha = star.brightness * twinkle * blend * 0.45;
-        ctx.drawImage(lightSprite, x, y, size * 6, size * 6);
+        if (star.kind !== 2) {
+          ctx.globalAlpha = star.brightness * twinkle * blend * 0.2;
+          ctx.drawImage(lightSprite, x, y, size * 6, size * 6);
+        }
       }
     }
     ctx.globalAlpha = 1;
@@ -298,8 +330,9 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
   }
 
   const frame = (now) => {
-    if (document.hidden || reduced) return;
-    if (now - lastDraw >= 1000 / BACKGROUND_SETTINGS.fps) {
+    if (document.hidden) return;
+    const frameRate = reduced ? 10 : BACKGROUND_SETTINGS.fps;
+    if (now - lastDraw >= 1000 / frameRate) {
       const dt = lastTime ? Math.min(0.1, (now - lastTime) / 1000) : 0;
       lastDraw = now;
       lastTime = now;
@@ -309,7 +342,7 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
   };
 
   const start = () => {
-    if (reduced || document.hidden || raf) return;
+    if (document.hidden || raf) return;
     lastDraw = 0;
     lastTime = 0;
     raf = requestAnimationFrame(frame);
@@ -330,7 +363,7 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
   window.addEventListener('resize', resize, { passive: true });
   document.addEventListener('visibilitychange', onVisibility);
   if (reduced) draw(performance.now(), 0);
-  else start();
+  start();
 
   return {
     setTheme(theme) {
@@ -349,6 +382,8 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
     setReducedMotion(value) {
       reduced = value;
       if (reduced) {
+        pointerTarget = null;
+        pointerStrength = 0;
         cancelAnimationFrame(raf);
         raf = 0;
         draw(performance.now(), 0);
@@ -357,6 +392,8 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
     destroy() {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerout', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
       ctx.clearRect(0, 0, width, height);
     },
