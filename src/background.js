@@ -179,8 +179,8 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
     stars = Array.from({ length: count }, () => ({
       x: random() * width,
       y: random() * height,
-      speed: 5 + random() * 13,
-      drift: (random() - 0.5) * 7,
+      speed: 2.5 + random() * 6.5,
+      drift: (random() - 0.5) * 3.5,
       phase: random() * Math.PI * 2,
       twinkleSpeed: 0.7 + random() * 1.4,
       brightness: 0.48 + random() * 0.45,
@@ -225,7 +225,7 @@ export function createBackground(canvas, { reducedMotion = false } = {}) {
   };
 
   const drawRose = (elapsedMs, blend) => {
-    const rotation = reduced ? 0 : (elapsedMs / 40000) * Math.PI * 2;
+    const rotation = reduced ? 0 : (elapsedMs / 80000) * Math.PI * 2;
     const cos = Math.cos(rotation);
     const sin = Math.sin(rotation);
     const roseOpacity = 0.55 + (0.4 - 0.55) * blend;
