@@ -35,7 +35,8 @@ const groups = {
     ['kepler','Kepler-16 b','Circumbinary planet','Year · 229 Earth days','A pair of stars orbit each other at the center of this system. Kepler measured the planet crossing in front of both stars, revealing a world with two sunsets.','Artist’s concept','NASA/JPL-Caltech'],
     ['proxima','Proxima Centauri b','Exoplanet · Alpha Centauri system','Year · 11.2 Earth days','This planet tugs on the nearest star to our Sun. Astronomers detected the resulting shifts in the star’s light and announced the discovery in 2016.','Illustrative view','NASA']
   ],
-  'Nebulae': [
+  'Deep space': [
+    ['sgra','Sagittarius A*','Supermassive black hole','~4 million solar masses','At the heart of the Milky Way, gravity bends light from hot gas around the black hole. The orange ring in the radio image surrounds a dark shadow. The disk in the simulation is an idealized illustration.','Radio image · 1.3 mm','Event Horizon Telescope Collaboration'],
     ['m42','Orion Nebula','M42 · Stellar nursery','~1,500 light-years','Young stars bathe this cloud in ultraviolet light. Look near the bright center for the Trapezium, a group of massive stars carving a cavity in the gas.','Hubble mosaic','NASA, ESA, M. Robberto and the Hubble Space Telescope Orion Treasury Project Team'],
     ['crab','Crab Nebula','M1 · Supernova remnant','~6,500 light-years','In 1054 observers recorded a new point of light in the sky. Today its expanding debris surrounds a spinning neutron star that powers the blue glow.','Hubble mosaic','NASA, ESA, J. Hester and A. Loll']
   ],

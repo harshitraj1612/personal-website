@@ -1,12 +1,14 @@
-import { renderer } from '../public/astronomy/render.js';
+import { renderer, skyImage } from '../public/astronomy/render.js';
+import { core, galaxyPhase, planetOrbit, skyQuality } from '../public/astronomy/galaxy.js';
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
-export function startSky(canvas, reducedMotion) {
+export function startSky(canvas, reducedMotion, discovery) {
   const button = document.querySelector('.sky-motion');
   const atlas = document.querySelector('.atlas');
   const pointer = [0, 0], aim = [0, 0];
   let gpu, texture, frame, last = 0, elapsed = 0;
+  const pending=new Set();
   let width, height, ratio, scale, narrow, tracking = false;
   let paused = reducedMotion.matches;
 
@@ -16,8 +18,8 @@ export function startSky(canvas, reducedMotion) {
 
   function draw(now) {
     frame = 0;
-    const dt = Math.min((now - last) / 1000, .06);
-    if (!paused && dt < .032) return requestDraw();
+    const dt = last ? Math.min((now - last) / 1000, .25) : 0;
+    if (!paused && last && dt < .015) return requestDraw();
     last = now;
     if (!paused) {
       elapsed += dt;
@@ -26,47 +28,62 @@ export function startSky(canvas, reducedMotion) {
     // Frame the bright core beside the name, or above it on narrow screens.
     const [px, py] = pointer;
     const fw = width / (2 * scale), fh = height / (2 * scale);
-    const x = clamp(972 - fw * (narrow ? .36 : .46) + px * 7 + Math.sin(elapsed * .08) * 4, fw, 1600 - fw);
-    const y = clamp(375 + fh * (narrow ? .52 : .18) + py * 4 + Math.sin(elapsed * .1) * 3, fh, 912.6 - fh);
-    const planet = [
-      x + fw * (narrow ? -.52 : .19) - px * 14 + Math.sin(elapsed * .14) * 6,
-      y + fh * (narrow ? -.60 : .48) - py * 12 + Math.cos(elapsed * .11) * 4
-    ];
+    const x = clamp(core[0] - fw * (narrow ? .36 : .46) + px * 7 + Math.sin(elapsed * .08) * 4, fw, 1600 - fw);
+    const y = clamp(core[1] + fh * (narrow ? .52 : .18) + py * 4 + Math.sin(elapsed * .1) * 3, fh, 912.6 - fh);
+    const phase=galaxyPhase(elapsed);
+    const [ox,oy,depth]=planetOrbit(phase,fw,fh,narrow);
+    const planet=[ox - px*12*depth,oy - py*12*depth];
+    discovery.place(width/2 + (core[0]-x)*scale, height/2 + (core[1]-y)*scale, phase, paused ? 0 : dt,
+      width/2+(planet[0]-x)*scale, height/2+(planet[1]-y)*scale, 68*depth*scale);
     const wake = [x + fw * aim[0], y + fh * aim[1], tracking && !paused ? 92 / scale : 0];
-    gpu.draw([x,y,fw,fh], elapsed, planet, pointer, ratio, 1, wake);
-    canvas.classList.add('ready');
+    gpu.draw([x,y,fw,fh], elapsed, planet, pointer, ratio, 1, wake, depth);
+    if (!canvas.classList.contains('ready')) canvas.classList.add('ready');
     if (!paused) requestDraw();
   }
 
   async function load(size) {
+    if(!size || pending.has(size) || size<=texture) return;
+    pending.add(size);
     const context = gpu;
-    const image = new Image();
-    image.src = '/astronomy/sky-' + size + '.webp';
-    try { await image.decode(); } catch { return; }
-    if (!context || context !== gpu || size <= (texture?.width || 0)) return;
-    context.load(image);
-    texture = image;
+    let image;
+    try {
+      image=await skyImage(size,!!context);
+      if(context!==gpu || size<=texture) return;
+      if(context) context.load(image);
+      else canvas.parentElement.style.setProperty('--panorama', 'url("' + image.src + '")');
+      texture=size;
+    } catch {
+      // A failed large download should leave a usable sky.
+      if(context===gpu && size>1600) load(size>5600?5600:size>3200?3200:1600);
+      return;
+    } finally {
+      image?.close?.();
+      if(context===gpu) pending.delete(size);
+    }
+    if(!context) return;
     button.hidden = false;
     requestDraw();
-    if (size === 1600) upgrade();
   }
 
   let resizeTimer;
   function upgrade() {
-    if (!gpu || !texture || navigator.connection?.saveData) return;
-    const sizes = [1600,3200,5600,8000].filter(size => size <= gpu.limit);
-    const needed = Math.min(narrow ? 3200 : 8000, 1600 * scale * ratio);
-    const size = sizes.find(size => size >= needed * .9) || sizes.at(-1);
-    if (size > texture.width) load(size);
+    if(navigator.connection?.saveData) return;
+    load(skyQuality(width,height,devicePixelRatio,gpu?.limit).textureWidth);
   }
   function resize() {
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const quality=skyQuality(w,h,devicePixelRatio);
+    if(w===width && h===height && quality.ratio===ratio) return;
+    width = w;
+    height = h;
+    discovery.resize(width,height);
     narrow = width < 720 && height > width;
-    ratio = Math.min(2, devicePixelRatio || 1, Math.sqrt(6800000 / (width * height)));
-    scale = Math.max(width / 1300, height / (narrow ? 686 : 860));
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
+    // Keep the backing buffer at display density, even during heavy frames.
+    ratio=quality.ratio;
+    scale=quality.scale;
+    const pixelWidth=Math.round(width*ratio), pixelHeight=Math.round(height*ratio);
+    if(canvas.width!==pixelWidth) canvas.width=pixelWidth;
+    if(canvas.height!==pixelHeight) canvas.height=pixelHeight;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(upgrade, 300);
     requestDraw();
@@ -76,21 +93,35 @@ export function startSky(canvas, reducedMotion) {
     button.classList.toggle('paused', paused);
     button.title = paused ? 'Play sky' : 'Pause sky';
     button.setAttribute('aria-label', button.title);
-    requestDraw();
+    restartClock();
   }
-  function init() {
-    try { gpu = renderer(canvas); } catch { gpu = null; }
-    if (gpu) load(1600);
+  let generation=0;
+  async function init() {
+    const ticket=++generation;
+    const context=await renderer(canvas).catch(()=>null);
+    if(ticket!==generation) return;
+    gpu=context;
+    if(gpu && gpu.limit<1600) gpu=null;
+    pending.clear();
+    // The CSS fallback already has the small panorama. Upgrade it too if
+    // WebGL is unavailable, without showing an unusable playback control.
+    texture=gpu ? 0 : 1600;
+    if(gpu) load(1600);
+    clearTimeout(resizeTimer);
+    upgrade();
   }
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
+    generation++;
     canvas.classList.remove('ready');
     button.hidden = true;
     cancelAnimationFrame(frame);
+    pending.clear();
     frame = gpu = texture = null;
   });
   canvas.addEventListener('webglcontextrestored', init);
   window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('scroll', discovery.checkContent, { passive: true });
   window.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch') return;
     tracking = true;
@@ -98,8 +129,14 @@ export function startSky(canvas, reducedMotion) {
     aim[1] = event.clientY * 2 / height - 1;
   }, { passive: true });
   document.addEventListener('pointerleave', () => { tracking = false; aim.fill(0); });
-  document.addEventListener('visibilitychange', requestDraw);
-  document.addEventListener('atlaschange', requestDraw);
+  function restartClock() {
+    cancelAnimationFrame(frame);
+    frame=0;
+    last=0;
+    requestDraw();
+  }
+  document.addEventListener('visibilitychange', restartClock);
+  document.addEventListener('atlaschange', restartClock);
   reducedMotion.addEventListener('change', event => motion(event.matches));
   button.addEventListener('click', () => motion(!paused));
   resize();

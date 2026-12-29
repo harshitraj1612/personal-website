@@ -3,11 +3,14 @@ import '../public/astronomy/atlas.css';
 import { setupAtlas } from '../public/astronomy/atlas.js';
 import { startSky } from './sky.js';
 import { setupIntro } from './intro.js';
+import { skyDiscovery } from './discovery.js';
+import { setupProfile } from './profile.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-setupAtlas();
+const atlas = setupAtlas();
+setupProfile();
 setupIntro(reduceMotion);
-startSky(document.querySelector('#background-canvas'), reduceMotion);
+startSky(document.querySelector('#background-canvas'), reduceMotion, skyDiscovery(atlas));
 
 function createThemeToggle() {
   const root = document.documentElement;
@@ -50,7 +53,10 @@ function createThemeToggle() {
       applyTheme(next);
       return;
     }
-    if (ripple?.playState === 'running') return;
+    if (ripple?.playState === 'running') {
+      ripple.reverse();
+      return;
+    }
     const box = button.getBoundingClientRect();
     const x = box.left + box.width / 2;
     const y = box.top + box.height / 2;
@@ -58,10 +64,16 @@ function createThemeToggle() {
     const frames = Array.from({ length: 31 }, (_, i) => ({
       clipPath: wave(radius * i / 30, x, y, i / 3), opacity: 1
     }));
-    ripple = lightLayer.animate(frames, {
-      duration: 1550, direction: next === 'dark' ? 'reverse' : 'normal', easing: 'ease-in-out'
+    const animation = ripple = lightLayer.animate(frames, {
+      duration: 1550, fill: 'both', direction: next === 'dark' ? 'reverse' : 'normal', easing: 'ease-in-out'
     });
-    ripple.finished.then(() => applyTheme(next)).catch(() => applyTheme(next));
+    // Transfer the final visible frame to CSS before dropping the clip.
+    animation.onfinish = () => {
+      if (ripple !== animation) return;
+      if (animation.playbackRate > 0) applyTheme(next);
+      animation.cancel();
+      ripple = null;
+    };
   });
   syncButton();
 }

@@ -1,0 +1,37 @@
+Interactive Space Atlas · 3D sources
+
+NASA 3D resources. The meshes have been simplified and compressed for real-time viewing. Lights, camera views and model scales are illustrative. Webb model by NASA / Christopher R. Meaney. Apollo represents the lunar module.
+iss.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/i/ISS_stationary.glb
+mars.glb   https://assets.science.nasa.gov/content/dam/science/psd/mars/resources/gltf_files/24881_Mars_1_6792.glb
+hubble.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/h/Hubble.glb
+earth.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/e/EarthClouds_1_12756.glb
+newhorizons.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/n/New_Horizons.glb
+perseverance.glb   https://assets.science.nasa.gov/content/dam/science/psd/mars/resources/gltf_files/25042_Perseverance.glb
+parker.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/p/s/PSP.glb
+jw.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/j/Juno.glb
+jupiter.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/j/Jupiter_1_142984.glb
+venus.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/v/Venus_1_12103.glb
+saturn.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/s/Saturn_1_120536.glb
+mercury.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/m/Mercury_1_4878.glb
+ceres.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Ceres_1_1000.glb
+uranus.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/u/Uranus_1_51118.glb
+pluto.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/p/l/Pluto_1_2374.glb
+neptune.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/n/Neptune_1_49528.glb
+titan.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/t/Titan_1_5150.glb
+enceladus.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/e/Enceladus_1_504.glb
+europa.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/e/Europa_1_3138.glb
+cassini.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb
+voyager.glb   https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/v/Voyager.glb
+apollo.glb   https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/apollo-lunar-module/Apollo%20Lunar%20Module.glb
+chandra.glb   https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/chandra-x-ray-observatory/Chandra%20X-ray%20Observatory.glb
+webb.glb   https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/james-webb-space-telescope-(b)/James%20Webb%20Space%20Telescope%20(B).glb
+
+Solar System Scope textures (Moon and Sun). Converted to WebP. CC BY 4.0
+https://www.solarsystemscope.com/textures/
+https://creativecommons.org/licenses/by/4.0/
+
+Approximate orbits · NASA/JPL Solar System Dynamics, Table 1 (1800–2050)
+https://ssd.jpl.nasa.gov/planets/approx_pos.html
+The simulation begins at the browser clock time within the fitted interval. It uses UTC as an approximation to dynamical time, with Earth represented by the Earth-Moon barycenter. The diagram enlarges bodies. Switching to AU spacing restores relative orbital distances. Positions of the shortcuts in the portfolio are for navigation only.
+Galaxy and nebula point clouds, exoplanet surfaces and black hole disk are artistic simulations, not mapped measurements.
+Black hole reference https://science.nasa.gov/universe/black-holes/anatomy/

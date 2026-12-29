@@ -1,5 +1,9 @@
 // Original NASA pages and media URLs for the local WebP assets.
 export const sources = {
+  "sgra": {
+    "page": "https://science.nasa.gov/image-article/apod-2022-may-13-the-milky-ways-black-hole/",
+    "media": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2022/may/sgra_.jpg?w=1024&h=1024&fit=clip"
+  },
   "apollo": {
     "page": "https://www.nasa.gov/mission/apollo-11/",
     "media": "https://www.nasa.gov/wp-content/uploads/2022/05/Aldrin_Apollo_11-1.jpeg"

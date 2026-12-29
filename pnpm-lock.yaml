@@ -11,6 +11,9 @@ importers:
       esbuild-wasm:
         specifier: ^0.28.2
         version: 0.28.2
+      three:
+        specifier: 0.180.0
+        version: 0.180.0
 
 packages:
 
@@ -19,6 +22,11 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
+  three@0.180.0:
+    resolution: {integrity: sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w==}
+
 snapshots:
 
   esbuild-wasm@0.28.2: {}
+
+  three@0.180.0: {}

@@ -1,3 +1,5 @@
+const segmenter = typeof Intl.Segmenter === 'function' && new Intl.Segmenter();
+
 // Observe each word's fixed destination. Its glyphs can move without changing visibility.
 export function formText(scope, selectors, {hero = false, header, restored, done} = {}) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -5,7 +7,6 @@ export function formText(scope, selectors, {hero = false, header, restored, done
     done?.();
     return () => {};
   }
-  const segmenter = typeof Intl.Segmenter === 'function' && new Intl.Segmenter();
   const completed = new Set(restored);
   let index = 0;
   const originals = [];
@@ -25,13 +26,8 @@ export function formText(scope, selectors, {hero = false, header, restored, done
         if (!token.trim()) { wrapper.append(token); continue; }
         const word = document.createElement('span');
         word.className = 'fall-word';
-        const chars = segmenter ? Array.from(segmenter.segment(token), part => part.segment) : [...token];
-        for (const character of chars) {
-          const glyph = document.createElement('span');
-          glyph.className = 'falling-letter';
-          glyph.textContent = character;
-          word.append(glyph);
-        }
+        // Offscreen text needs one measurement target, no animated glyphs.
+        word.textContent = token;
         if (completed.has(index++)) word.classList.add('landed');
         else remaining.add(word);
         wrapper.append(word);
@@ -70,26 +66,38 @@ export function formText(scope, selectors, {hero = false, header, restored, done
 
   function sync() {
     const behindDialog = Boolean(document.querySelector('.atlas[open]')) !== Boolean(scope.closest('.atlas'));
-    const paused = document.hidden || behindDialog || scope.closest('.immersive');
-    for (const word of visible) word.classList.toggle('playing', !paused);
-    if (paused) return;
+    const behindPreview = document.body.classList.contains('sky-inspecting') && getComputedStyle(scope).visibility === 'hidden';
+    const paused = document.hidden || behindDialog || behindPreview || scope.closest('.immersive');
+    if (paused) {
+      for (const word of visible) word.classList.remove('playing');
+      return;
+    }
+    // Read all positions together before setting up any animations.
     const rows = [];
     for (const word of visible) {
       if (word.classList.contains('started')) continue;
       const y = word.getBoundingClientRect().top;
       let row = rows.find(r => Math.abs(r.y - y) < 5);
       if (!row) { row = { y, words: [] }; rows.push(row); }
-      row.words.push(word);
+      const token=word.textContent;
+      const chars=segmenter ? Array.from(segmenter.segment(token), part=>part.segment) : [...token];
+      row.words.push({word,chars});
     }
+    for (const word of visible) word.classList.add('playing');
     // Overlap long passages so readers don't have to wait for a whole paragraph.
     rows.sort((a,b) => a.y - b.y).forEach(({ words }, index) => {
-      const count = words.reduce((n, word) => n + word.childElementCount, 0);
+      const count = words.reduce((n, {chars}) => n + chars.length, 0);
       const start = hero ? 550 + index * 1780 : index * 240;
       let i = 0;
-      for (const word of words) {
-        for (const glyph of word.children) {
+      for (const {word,chars} of words) {
+        const glyphs = chars.map(character=>{
+          const glyph = document.createElement('span');
+          glyph.className = 'falling-letter';
+          glyph.textContent = character;
           glyph.style.setProperty('--delay', (start + (hero ? 1640 : 1050) * i++ / Math.max(1,count-1)) + 'ms');
-        }
+          return glyph;
+        });
+        word.replaceChildren(...glyphs);
         word.classList.add('started');
       }
     });
@@ -116,7 +124,8 @@ export function formText(scope, selectors, {hero = false, header, restored, done
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('atlaschange', sync);
   motion.addEventListener('change', finish);
-  observe();
+  // ResizeObserver also fires for the initial size.
   if (resize) resize.observe(header);
+  else observe();
   return finish;
 }

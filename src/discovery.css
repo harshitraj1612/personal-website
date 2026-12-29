@@ -1,0 +1,60 @@
+.sky-discover { position:fixed; inset:0; z-index:4; pointer-events:none }
+.sky-object {
+  position:absolute; top:0; left:0; margin:calc(-.5 * var(--hit));
+  width:var(--hit); height:var(--hit); pointer-events:auto; border-radius:50%;
+  background:none; border:0; padding:0; cursor:pointer; touch-action:manipulation;
+  display:grid; place-items:center; color:var(--secondary); opacity:var(--exposure,1);
+}
+.sky-object img {
+  position:absolute; width:var(--size); max-width:none; opacity:.79;
+  pointer-events:none; rotate:var(--tilt); user-select:none;
+  transition:scale .35s,opacity .25s;
+}
+.sky-object span {
+  position:absolute; top:94%; opacity:0; pointer-events:none; white-space:nowrap;
+  font:500 10px var(--mono); text-transform:uppercase; letter-spacing:.1em;
+  padding:4px 8px; border-radius:6px; background:#030815dc; transition:opacity .2s;
+}
+.sky-object:is(:hover,:focus-visible) { z-index:1 }
+.sky-object:is(:hover,:focus-visible) img { opacity:1; scale:1.15 }
+.sky-object:is(:hover,:focus-visible) span { opacity:1 }
+.sky-object.occluded,.sky-inspecting .sky-discover { pointer-events:none; opacity:0; visibility:hidden }
+.sky-inspector {
+  position:fixed; z-index:9; right:2vw; top:calc(var(--bar) + 3svh); width:52vw;
+  height:min(72svh,800px); color:var(--text); isolation:isolate;
+  display:flex; flex-direction:column; align-items:stretch;
+  animation:inspect-arrive .45s cubic-bezier(.2,.75,.2,1);
+}
+@keyframes inspect-arrive { from { opacity:0; transform:scale(.82) } }
+.sky-inspector:before {
+  content:""; position:absolute; z-index:-1; pointer-events:none; inset:-23% -19%;
+  background:radial-gradient(ellipse,#020718 14%,#04091aeb 37%,#03071796 54%,transparent 71%);
+}
+.sky-inspector .space-3d { min-height:0; display:flex; flex:1; flex-direction:column }
+.sky-inspector .space-stage { background:none; flex:1; height:auto }
+.sky-inspector .space-stage:before,.sky-inspector :is(.space-expand,.atlas-caption) { display:none }
+.sky-inspector .space-toolbar { margin-top:0 }
+.inspect-header {
+  display:flex; gap:12px; align-items:center; justify-content:center; color:#fff;
+  width:fit-content; max-width:100%; margin:0 auto 4px; padding:5px 6px 5px 18px;
+  background:#030818cb; border-radius:28px; border:1px solid var(--line);
+}
+.inspect-header strong { font:italic 19px/1.25 Georgia,serif }
+.inspect-header button { padding:0; cursor:pointer; font:12px var(--mono); color:var(--secondary); background:transparent; border:0 }
+.inspect-header .inspect-close { width:34px; height:34px; border-radius:50%; font:23px/1 var(--sans); background:#ffffff17; flex:none }
+.inspect-header button:hover { color:var(--red-light) }
+.sky-inspector .space-toolbar button:hover { color:var(--red-light); border-color:currentColor }
+.sky-inspector .space-markers button { color:var(--secondary); background:transparent; cursor:pointer }
+.sky-inspector { --stroke:var(--panel-border); --accent:var(--secondary) }
+.sky-inspector .space-status { padding:16px; text-align:center }
+@media(max-width:1020px), (max-height:610px) {
+  .sky-inspector { inset:calc(var(--bar) + 8px) 4vw 20px; height:auto; width:auto }
+  .sky-inspector:before { inset:-12px -5vw -24px; background:#030817de }
+  .sky-inspecting main,.sky-inspecting footer,.sky-inspecting .intro-tools { visibility:hidden }
+  .inspect-header { gap:9px; padding-left:12px }
+  .inspect-header strong { font-size:17px }
+  .inspect-header button { font-size:11px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .sky-inspector { animation:none }
+}

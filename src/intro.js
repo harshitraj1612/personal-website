@@ -51,6 +51,8 @@ export function setupIntro(reducedMotion) {
     window.scrollTo({ top: 0, behavior: 'instant' });
     start();
   };
-  window.addEventListener('keydown', event => { if (event.key === 'Escape' && !document.querySelector('.atlas[open]')) stop?.(); });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !document.querySelector('.atlas[open], .sky-inspecting')) stop?.();
+  });
   reducedMotion.addEventListener('change', () => { control.hidden = reducedMotion.matches; });
 }

@@ -1,4 +1,5 @@
-import { renderer } from './render.js';
+import { renderer, skyImage } from './render.js';
+import { core } from './galaxy.js';
 
 import { setupAtlas } from './atlas.js';
 import { formText } from './fall.js';
@@ -15,7 +16,7 @@ const views = [
   ['Exoplanet','A distant ', 'world']
 ];
 let gpu;
-try { gpu=renderer(space); } catch(error) { console.warn('Using still panorama',error); }
+try { gpu=await renderer(space); } catch(error) { console.warn('Using still panorama',error); }
 let w,h,base,dpr,world,viewsAt,active=0,detail=0,ready=false;
 let target, camera, paused=reduce.matches, time=0, last=0, request=0;
 const pointer=[0,0], aim=[0,0], touches=new Map();
@@ -32,7 +33,7 @@ function layout(){
   world=gpu?[Math.max(302,mid-width*.278),top+height*.028]:[302,515];
   viewsAt=[
     {x:mid,y:top,z:1},
-    {x:972,y:375+height*.032,z:Math.min(2.36,Math.max(2.08,width/415))},
+    {x:core[0],y:core[1]+height*.032,z:Math.min(2.36,Math.max(2.08,width/415))},
     {x:world[0],y:world[1]+18,z:clamp(Math.min(width,height)/310,1.45,4.6)}
   ];
   select(active,true);
@@ -81,7 +82,7 @@ function schedule(){
 function draw(now){
   request=0;
   const dt=Math.min(.05,(now-last)/1000);
-  if(!paused && dt<.031 && !touches.size && target.z===camera.z && target.x===camera.x && target.y===camera.y) {schedule();return}
+  if(!paused && dt<.015 && !touches.size && target.z===camera.z && target.x===camera.x && target.y===camera.y) {schedule();return}
   last=now;
   if(!paused) time+=dt;
   let moving=false;
@@ -188,17 +189,21 @@ addEventListener('resize',layout);
 document.addEventListener('atlaschange',schedule);
 document.addEventListener('visibilitychange',()=>{last=performance.now();schedule()});
 space.onwebglcontextlost=e=>{e.preventDefault(); ready=false; schedule()};
-space.onwebglcontextrestored=()=>{gpu=renderer(space);detail=0;loadSky(1600)};
+space.onwebglcontextrestored=async()=>{gpu=await renderer(space).catch(()=>null);detail=0;loadSky(1600)};
 const loading=new Set();
 async function loadSky(size) {
   if(!size || size<=detail || size>(gpu?.limit||8000) || loading.has(size)) return;
   loading.add(size);
-  const image=new Image();
-  image.src='astronomy/sky-'+size+'.webp';
-  try { await image.decode(); } catch { return } finally { loading.delete(size); }
-  if(size<=detail)return;
-  if(gpu) gpu.load(image);
-  else space.style.backgroundImage='url('+image.src+')';
+  let image;
+  try {
+    image=await skyImage(size,!!gpu);
+    if(size<=detail) return;
+    if(gpu) gpu.load(image);
+    else space.style.backgroundImage='url('+image.src+')';
+  } catch { return } finally {
+    image?.close?.();
+    loading.delete(size);
+  }
   detail=size;ready=true;schedule();
   if(size===1600) upgrade();
 }
