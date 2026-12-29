@@ -6,7 +6,10 @@ import { setupIntro } from './intro.js';
 import { skyDiscovery } from './discovery.js';
 import { setupProfile } from './profile.js';
 
+import { playJourney } from './journey.js';
+
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+playJourney(reduceMotion).then(()=>{
 const atlas = setupAtlas();
 setupProfile();
 setupIntro(reduceMotion);
@@ -116,3 +119,5 @@ function createContactRevealControls() {
 }
 
 createContactRevealControls();
+
+});

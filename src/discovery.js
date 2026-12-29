@@ -11,12 +11,12 @@ const placements = [
   ['voyager', 1.83, 1.07, 86, 18],
   ['m51', 3.09, .92, 60, 28],
   ['m104', -.38, 1.30, 47, -28],
-  ['m87', 2.48, .59, 34, 8],
-  ['trappist', -2.70, .63, 36, -8],
+  ['m87', 2.48, 1.55, 34, 8],
+  ['trappist', -2.70, 1.12, 36, -8],
   ['kepler', 1.18, 1.32, 39, 12],
-  ['m42', -.15, .51, 52, 23],
+  ['m42', -.15, .70, 52, 23],
   ['crab', -2.32, 1.36, 43, -17],
-  ['hubble', 2.13, .78, 42, 30]
+  ['hubble', 2.13, 1.43, 42, 30]
 ];
 
 export function skyDiscovery(atlas) {
@@ -121,9 +121,12 @@ export function skyDiscovery(atlas) {
     hideCovered();
   }
   function hideCovered() {
+    const shown=[];
     for(const o of objects) {
       const x=o.x, y=o.y+scroll, pad=o.hit/2+5;
-      const blocked=o.eclipsed || areas.some(([l,t,r,b])=>x+pad>l && x-pad<r && y+pad>t && y-pad<b);
+      const crowded=shown.some(other=>Math.hypot(o.x-other.x,o.y-other.y)<(o.hit+other.hit)/2+18);
+      const blocked=crowded || o.x<28 || o.x>width-28 || o.y<bar+28 || o.y>height-30 || o.eclipsed || areas.some(([l,t,r,b])=>x+pad>l && x-pad<r && y+pad>t && y-pad<b);
+      if(!blocked)shown.push(o);
       if(blocked!==o.blocked) {
         o.blocked=blocked;
         o.el.classList.toggle('occluded',blocked);
@@ -134,7 +137,7 @@ export function skyDiscovery(atlas) {
   function resize(w,h) {
     width=w; height=h; small=w<720 && h>w;
     for(const o of objects) {
-      const size=o.size*Math.min(1,Math.max(.62,width/1290));
+      const size=o.size*.65*Math.min(1,Math.max(.62,width/1290));
       o.hit=Math.max(48,size*.84);
       o.el.style.setProperty('--hit',o.hit+'px');
       o.el.style.setProperty('--size',size+'px');
