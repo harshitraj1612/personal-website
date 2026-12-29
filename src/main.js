@@ -5,6 +5,7 @@ import { startSky } from './sky.js';
 import { setupIntro } from './intro.js';
 import { skyDiscovery } from './discovery.js';
 import { setupProfile } from './profile.js';
+import { playJourney } from './journey.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const atlas = setupAtlas();
@@ -116,3 +117,6 @@ function createContactRevealControls() {
 }
 
 createContactRevealControls();
+
+// Prepare the portfolio immediately, then play the intro over it.
+playJourney(reduceMotion);
