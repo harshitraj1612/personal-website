@@ -398,9 +398,10 @@ function frame(now){
   if(done){ if(rec&&rec.state!=="inactive") rec.stop(); return; }
   start??=now; const t=(now-start)/1000;
   if(t>=16.3){ finish(); return requestAnimationFrame(frame); }
-  if(!REC && last && now-last>65 && q>.75) q=Math.max(.75,q*.98); // lower resolution on slow devices
   last=now;
-  const d=Math.min(Math.max(devicePixelRatio||1,1.5), Math.sqrt(8.3e6/(innerWidth*innerHeight)))*q;
+  // Keep the intro crisp. The cap protects very large displays without
+  // progressively degrading the render while the journey is playing.
+  const d=Math.min(Math.max(devicePixelRatio||1,1.5), Math.sqrt(12e6/(innerWidth*innerHeight)));
   const w=REC?3840:Math.round(innerWidth*d), h=REC?2160:Math.round(innerHeight*d);
   if(c.width!==w||c.height!==h){c.width=w; c.height=h; gl.viewport(0,0,w,h); titleUp(w,h);}
   orbits(t); gl.uniform4fv(uP,P); gl.uniform2f(uR,w,h); gl.uniform1f(uT,t);

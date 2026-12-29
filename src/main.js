@@ -9,7 +9,6 @@ import { setupProfile } from './profile.js';
 import { playJourney } from './journey.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-playJourney(reduceMotion).then(()=>{
 const atlas = setupAtlas();
 setupProfile();
 setupIntro(reduceMotion);
@@ -120,4 +119,6 @@ function createContactRevealControls() {
 
 createContactRevealControls();
 
-});
+// Paint and initialize the portfolio behind the intro. The journey overlay
+// then crossfades away instead of revealing an uninitialized/black frame.
+playJourney(reduceMotion);
