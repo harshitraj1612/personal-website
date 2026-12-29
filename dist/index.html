@@ -10,11 +10,11 @@
   root.dataset.theme = glow ? 'glow' : 'dark';
   document.querySelector('meta[name=theme-color]').content = glow ? '#171932' : '#030815';
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    root.classList.add('intro-pending','journey-active');
-    window.introFallback = setTimeout(() => root.classList.remove('intro-pending','journey-active'), 35000);
+    root.classList.add('intro-pending');
+    window.introFallback = setTimeout(() => root.classList.remove('intro-pending'), 35000);
   }
 </script>
-<style>.intro-pending :is(main section,footer){visibility:hidden}</style>
+<style>html,body{background:#030815}.intro-pending :is(main section,footer){visibility:hidden}</style>
 <title>On Me — a personal intro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
