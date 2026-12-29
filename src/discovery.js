@@ -6,10 +6,17 @@ import './discovery.css';
 const placements = [
   // id, starting angle, radius, image width, inclination in the thumbnail
   ['milky', -1.95, .96, 76, -14],
-  ['saturn', -1.01, 1, 72, -22],
+  ['m31', -1.01, 1, 62, -22],
   ['sgra', .66, .90, 75, 14],
   ['voyager', 1.83, 1.07, 86, 18],
-  ['m51', 3.09, .92, 60, 28]
+  ['m51', 3.09, .92, 60, 28],
+  ['m104', -.38, 1.30, 47, -28],
+  ['m87', 2.48, .59, 34, 8],
+  ['trappist', -2.70, .63, 36, -8],
+  ['kepler', 1.18, 1.32, 39, 12],
+  ['m42', -.15, .51, 52, 23],
+  ['crab', -2.32, 1.36, 43, -17],
+  ['hubble', 2.13, .78, 42, 30]
 ];
 
 export function skyDiscovery(atlas) {
@@ -76,7 +83,8 @@ export function skyDiscovery(atlas) {
     const el=document.createElement('button');
     el.className='sky-object sky-'+id;
     el.setAttribute('aria-label','Explore '+name+' in 3D');
-    el.innerHTML='<img alt="" draggable="false" src="/astronomy/sky-objects/'+id+'.webp"><span>'+name+' ↗</span>';
+    if(!['milky','sgra','voyager','m51'].includes(id)) el.classList.add('sky-distant');
+    el.innerHTML='<img alt="" draggable="false" src="/astronomy/'+(['milky','sgra','voyager','m51'].includes(id)?'sky-objects/'+id:'atlas/'+id+'-small')+'.webp"><span>'+name+' ↗</span>';
     el.style.setProperty('--tilt',angle+'deg');
     el.onclick=()=>{trigger=el; inspect(id);};
     layer.append(el);
@@ -174,5 +182,9 @@ export function skyDiscovery(atlas) {
     }
     hideCovered();
   }
-  return {resize,place,checkContent};
+  function lens() {
+    const hole=objects.find(o=>o.el.classList.contains('sky-sgra'));
+    return !preview.hidden || hole.blocked ? [0,0,0] : [hole.x,hole.y,hole.hit*.62];
+  }
+  return {resize,place,checkContent,lens};
 }

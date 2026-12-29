@@ -36,7 +36,9 @@ export function startSky(canvas, reducedMotion, discovery) {
     discovery.place(width/2 + (core[0]-x)*scale, height/2 + (core[1]-y)*scale, phase, paused ? 0 : dt,
       width/2+(planet[0]-x)*scale, height/2+(planet[1]-y)*scale, 68*depth*scale);
     const wake = [x + fw * aim[0], y + fh * aim[1], tracking && !paused ? 92 / scale : 0];
-    gpu.draw([x,y,fw,fh], elapsed, planet, pointer, ratio, 1, wake, depth);
+    const [lx,ly,lr]=discovery.lens();
+    const lens=[x+(lx-width/2)/scale,y+(ly-height/2)/scale,lr/scale];
+    gpu.draw([x,y,fw,fh], elapsed, planet, pointer, ratio, 1, wake, depth,lens);
     if (!canvas.classList.contains('ready')) canvas.classList.add('ready');
     if (!paused) requestDraw();
   }

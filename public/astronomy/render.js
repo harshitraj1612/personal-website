@@ -93,6 +93,7 @@ const fragment = `
 precision highp float;
 ${projection}
 uniform vec2 planet;
+uniform vec3 lens;
 uniform sampler2D sky;
 uniform float time, planetScale;
 vec3 photo(vec2 p) { return texture2D(sky,p/size).rgb; }
@@ -109,6 +110,17 @@ vec3 galaxy() {
 }
 void main() {
   vec3 color=galaxy();
+  // Local thin-lens approximation. Deflection fades smoothly into the
+  // undistorted scene and follows the visible black hole shortcut.
+  vec2 ray=coord-lens.xy;
+  float radius=length(ray);
+  if(lens.z>0. && radius<lens.z*2.4) {
+    float ring=lens.z*.36;
+    float fade=1.-smoothstep(lens.z*.8,lens.z*2.4,radius);
+    vec2 shift=ray/max(radius,1.)*ring*ring/max(radius,ring*.42)*fade;
+    vec3 bent=photo(coord-shift);
+    color=mix(color,bent,fade*.88);
+  }
   // Reconstruct the small patch of sky occluded by the foreground planet.
   vec2 offset = coord - center;
   float dist = length(offset);
@@ -145,7 +157,7 @@ const starVS = `
 attribute vec4 particle;
 uniform vec4 frame;
 uniform vec2 pointer,planet;
-uniform vec3 wake;
+uniform vec3 wake, lens;
 uniform float time, pixel, spread, planetScale;
 ${disk}
 varying vec4 light;
@@ -172,6 +184,13 @@ void main(){
     pt=nucleus + axis*disc*(368./(1.+depth*.14)) - pointer*depth*5.;
     radius=.48+pow(particle.w,9.)*1.7;
     amplitude=(.11+particle.w*.18)*(1.-smoothstep(.78,1.23,d))*smoothstep(.025,.18,d);
+  }
+  vec2 bend=pt-lens.xy;
+  float impact=length(bend);
+  if(lens.z>0. && impact<lens.z*2.4) {
+    float ring=lens.z*.36;
+    pt+=bend/max(impact,1.)*ring*ring/max(impact,ring*.42)*
+      (1.-smoothstep(lens.z*.8,lens.z*2.4,impact));
   }
   vec2 delta=pt-wake.xy;
   float dist=length(delta);
@@ -267,7 +286,7 @@ export async function renderer(canvas) {
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
     gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
     const locations={};
-    for(const key of ['frame','planet','pointer','time','pixel','spread','wake','phase','planetScale','illumination']) locations[key]=gl.getUniformLocation(p,key);
+    for(const key of ['frame','planet','pointer','time','pixel','spread','wake','phase','planetScale','illumination','lens']) locations[key]=gl.getUniformLocation(p,key);
     return (frame,time) => {
       gl.useProgram(p);
       gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
@@ -315,17 +334,19 @@ export async function renderer(canvas) {
         lit=true;
       }
     },
-    draw(frame,time,planet,pointer,ratio,scale,wake,planetScale=1) {
+    draw(frame,time,planet,pointer,ratio,scale,wake,planetScale=1,lens=[0,0,0]) {
       gl.viewport(0,0,canvas.width,canvas.height);
       const s=sky(frame,time);
       gl.uniform1i(s.illumination,1);
       gl.uniform1f(s.phase,galaxyPhase(time));
       gl.uniform1f(s.planetScale,planetScale);
+      gl.uniform3fv(s.lens,lens);
       gl.uniform2fv(s.planet,planet);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,grid.length/2);
       gl.enable(gl.BLEND);
       const v=lights(frame,time);
       gl.uniform1f(v.planetScale,planetScale);
+      gl.uniform3fv(v.lens,lens);
       gl.uniform2fv(v.pointer,pointer);
       if(wake) gl.uniform3fv(v.wake,wake);
       gl.uniform2fv(v.planet,planet);

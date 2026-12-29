@@ -58,3 +58,9 @@
 @media(prefers-reduced-motion:reduce) {
   .sky-inspector { animation:none }
 }
+
+.sky-distant img {
+  border-radius:50%;
+  mask-image:radial-gradient(ellipse,#000 26%,#000b 48%,transparent 72%);
+  mix-blend-mode:screen;
+}
