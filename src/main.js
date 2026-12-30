@@ -10,7 +10,6 @@ import { playJourney } from './journey.js';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const atlas = setupAtlas();
 setupProfile();
-setupIntro(reduceMotion);
 startSky(document.querySelector('#background-canvas'), reduceMotion, skyDiscovery(atlas));
 
 function createThemeToggle() {
@@ -119,4 +118,4 @@ function createContactRevealControls() {
 createContactRevealControls();
 
 // Prepare the portfolio immediately, then play the intro over it.
-playJourney(reduceMotion);
+playJourney(reduceMotion, () => setupIntro(reduceMotion));

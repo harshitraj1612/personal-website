@@ -1,7 +1,8 @@
-export function playJourney(reducedMotion) {
+export function playJourney(reducedMotion, onFinish) {
   const root = document.documentElement;
   if (reducedMotion.matches) {
     root.classList.remove('journey-active');
+    onFinish();
     return;
   }
 
@@ -25,7 +26,9 @@ export function playJourney(reducedMotion) {
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
   function finish() {
+    if (listeners.signal.aborted) return;
     listeners.abort();
+    onFinish();
     overlay.remove();
     for (const element of content) element.inert = false;
     root.classList.remove('journey-active');
