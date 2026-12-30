@@ -82,7 +82,7 @@
 }
 .hero > div { width:fit-content; max-width:100% }
 .hero .eyebrow { display:flex; align-items:center; gap:13px; font-size:11px; color:var(--red-light); margin-bottom:24px }
-.eyebrow:before { content:""; width:40px; height:1px; background:currentColor; }
+.eyebrow:before,.eyebrow:after { content:""; width:40px; height:1px; flex:0 0 40px; background:currentColor; }
 .hero .hello { font:italic clamp(26px,3vw,44px)/1.15 Georgia,serif; margin:0 0 2px; letter-spacing:-.045em }
 .hero h1 { font-size:clamp(68px,9.3vw,156px); font-family:var(--display); line-height:1.07; letter-spacing:-.03em; }
 .hero h1 > span {
