@@ -1,57 +1,48 @@
-
 export function playJourney(reducedMotion) {
-  if(reducedMotion.matches) {
-    document.documentElement.classList.remove('journey-active');
-    return Promise.resolve();
+  const root = document.documentElement;
+  if (reducedMotion.matches) {
+    root.classList.remove('journey-active');
+    return;
   }
-  return new Promise(resolve=>{
-    const root=document.documentElement;
-    root.classList.add('journey-active');
-    const overlay=document.createElement('div');
-    overlay.className='journey-overlay';
-    const frame=document.createElement('iframe');
-    frame.title='Space journey introduction';
-    frame.src='/astronomy/journey.html';
-    const skip=document.createElement('button');
-    skip.textContent='Skip intro';
-    skip.className='journey-skip';
-    overlay.append(frame,skip);
-    document.body.append(overlay);
-    const content=[...document.body.children].filter(el=>el!==overlay && el.tagName!=='SCRIPT');
-    for(const el of content) el.inert=true;
-    let finished=false;
-    let exiting=false;
-    function finish(){
-      if(finished || exiting)return;
-      exiting=true;
-      clearTimeout(timeout);
-      skip.disabled=true;
-      overlay.classList.add('is-exiting');
-      const settle=()=>{
-        if(finished)return;
-        finished=true;
-        window.removeEventListener('message',message);
-        window.removeEventListener('keydown',key);
-        reducedMotion.removeEventListener('change',finish);
-        overlay.remove();
-        for(const el of content) el.inert=false;
-        root.classList.remove('journey-active');
-        root.classList.add('intro-pending');
-        resolve();
-      };
-      overlay.addEventListener('transitionend',settle,{once:true});
-      setTimeout(settle,1050);
-    }
-    function message(e){
-      if(e.origin===location.origin && e.source===frame.contentWindow && e.data?.type==='space-journey-finished')finish();
-    }
-    function key(e){if(e.key==='Escape')finish();}
-    window.addEventListener('message',message);
-    window.addEventListener('keydown',key);
-    reducedMotion.addEventListener('change',finish);
-    skip.onclick=finish;
-    frame.onerror=finish;
-    const timeout=setTimeout(finish,35000);
-    skip.focus();
+
+  const overlay = document.createElement('div');
+  overlay.className = 'journey-overlay';
+  const frame = document.createElement('iframe');
+  frame.title = 'Space journey introduction';
+  frame.src = '/astronomy/journey.html';
+  const skip = document.createElement('button');
+  skip.textContent = 'Skip intro';
+  skip.className = 'journey-skip';
+  overlay.append(frame, skip);
+
+  // The preloaded panorama is also the visible fallback while WebGL warms up.
+  const panorama = new Image();
+  panorama.src = '/astronomy/sky-1600.webp';
+  frame.homepageReady = Promise.allSettled([panorama.decode(), document.fonts.ready])
+    .then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+  const content = [...document.body.children].filter(el => !el.inert && el.tagName !== 'SCRIPT');
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
+  function finish() {
+    listeners.abort();
+    overlay.remove();
+    for (const element of content) element.inert = false;
+    root.classList.remove('journey-active');
+  }
+  frame.addEventListener('journey-finished', finish, options);
+  frame.addEventListener('journey-opening', () => { skip.hidden = true; }, options);
+  frame.addEventListener('error', finish, options);
+  const skipWhenReady = () => frame.homepageReady.then(() => {
+    if (overlay.isConnected) finish();
   });
+  skip.addEventListener('click', skipWhenReady, options);
+  reducedMotion.addEventListener('change', finish, options);
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape') skipWhenReady();
+  }, options);
+  for (const element of content) element.inert = true;
+  root.classList.add('journey-active');
+  document.body.append(overlay);
+  skip.focus({ preventScroll: true });
 }
