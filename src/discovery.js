@@ -122,10 +122,15 @@ export function skyDiscovery(atlas) {
   }
   function hideCovered() {
     const shown=[];
+    const atTop=scroll<1;
     for(const o of objects) {
       const x=o.x, y=o.y+scroll, pad=o.hit/2+5;
       const crowded=shown.some(other=>Math.hypot(o.x-other.x,o.y-other.y)<(o.hit+other.hit)/2+18);
-      const blocked=crowded || o.x<28 || o.x>width-28 || o.y<bar+28 || o.y>height-30 || o.eclipsed || areas.some(([l,t,r,b])=>x+pad>l && x-pad<r && y+pad>t && y-pad<b);
+      const covered=crowded || o.x<28 || o.x>width-28 || o.y<bar+28 || o.y>height-30 || o.eclipsed || areas.some(([l,t,r,b])=>x+pad>l && x-pad<r && y+pad>t && y-pad<b);
+      // Scrolled content crosses fixed sky markers repeatedly. Hold each
+      // covered marker out until the user returns to the top of the page.
+      o.scrollHidden=atTop ? false : o.scrollHidden || covered;
+      const blocked=covered || o.scrollHidden;
       if(!blocked)shown.push(o);
       if(blocked!==o.blocked) {
         o.blocked=blocked;
