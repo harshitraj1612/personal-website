@@ -11,15 +11,18 @@ export function startSky(canvas, reducedMotion, discovery) {
   const pending=new Set();
   let width, height, ratio, scale, narrow, tracking = false;
   let paused = reducedMotion.matches;
+  let readyResolve;
+  canvas.skyReady = new Promise(resolve => { readyResolve=resolve; });
+  const frameInterval=matchMedia('(pointer: coarse)').matches ? 1/30 : 1/60;
 
   function requestDraw() {
-    if (!frame && !atlas.open && gpu && texture && !document.hidden) frame = requestAnimationFrame(draw);
+    if (!frame && !atlas.open && gpu && texture && !document.hidden && !(document.documentElement.classList.contains('journey-active') && canvas.classList.contains('ready'))) frame = requestAnimationFrame(draw);
   }
 
   function draw(now) {
     frame = 0;
     const dt = last ? Math.min((now - last) / 1000, .25) : 0;
-    if (!paused && last && dt < .015) return requestDraw();
+    if (!paused && last && dt < frameInterval-.001) return requestDraw();
     last = now;
     if (!paused) {
       elapsed += dt;
@@ -40,11 +43,13 @@ export function startSky(canvas, reducedMotion, discovery) {
     const lens=[x+(lx-width/2)/scale,y+(ly-height/2)/scale,lr/scale];
     gpu.draw([x,y,fw,fh], elapsed, planet, pointer, ratio, 1, wake, depth,lens);
     if (!canvas.classList.contains('ready')) canvas.classList.add('ready');
+    readyResolve?.();readyResolve=null;
     if (!paused) requestDraw();
   }
 
   async function load(size) {
-    if(!size || pending.has(size) || size<=texture) return;
+    if(!size || pending.has(size)) return;
+    if(size<=texture) { if(!gpu){readyResolve?.();readyResolve=null;}return; }
     pending.add(size);
     const context = gpu;
     let image;
@@ -57,12 +62,13 @@ export function startSky(canvas, reducedMotion, discovery) {
     } catch {
       // A failed large download should leave a usable sky.
       if(context===gpu && size>1600) load(size>5600?5600:size>3200?3200:1600);
+      else { readyResolve?.();readyResolve=null; }
       return;
     } finally {
       image?.close?.();
       if(context===gpu) pending.delete(size);
     }
-    if(!context) return;
+    if(!context) { readyResolve?.();readyResolve=null;return; }
     button.hidden = false;
     requestDraw();
   }
@@ -108,9 +114,8 @@ export function startSky(canvas, reducedMotion, discovery) {
     // The CSS fallback already has the small panorama. Upgrade it too if
     // WebGL is unavailable, without showing an unusable playback control.
     texture=gpu ? 0 : 1600;
-    if(gpu) load(1600);
     clearTimeout(resizeTimer);
-    upgrade();
+    load(skyQuality(width,height,devicePixelRatio,navigator.connection?.saveData ? Math.min(3200,gpu?.limit||3200) : gpu?.limit).textureWidth);
   }
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
@@ -139,6 +144,7 @@ export function startSky(canvas, reducedMotion, discovery) {
   }
   document.addEventListener('visibilitychange', restartClock);
   document.addEventListener('atlaschange', restartClock);
+  document.addEventListener('journeycomplete', restartClock);
   reducedMotion.addEventListener('change', event => motion(event.matches));
   button.addEventListener('click', () => motion(!paused));
   resize();

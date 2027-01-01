@@ -1,4 +1,6 @@
 import './sky.css';
+import './kinetic.css';
+import './cursor-reveal.css';
 import '../public/astronomy/atlas.css';
 import { setupAtlas } from '../public/astronomy/atlas.js';
 import { startSky } from './sky.js';
@@ -78,25 +80,6 @@ function createThemeToggle() {
   syncButton();
 }
 
-const sections = [...document.querySelectorAll('main section')];
-const revealAll = () => sections.forEach((section) => section.classList.add('is-visible'));
-if (reduceMotion.matches || !('IntersectionObserver' in window)) {
-  revealAll();
-} else {
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('is-visible');
-      observer.unobserve(entry.target);
-    }
-  }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
-  sections.forEach((section) => observer.observe(section));
-}
-
-reduceMotion.addEventListener?.('change', ({ matches }) => {
-  if (matches) revealAll();
-});
-
 createThemeToggle();
 
 function createContactRevealControls() {
@@ -118,4 +101,10 @@ function createContactRevealControls() {
 createContactRevealControls();
 
 // Prepare the portfolio immediately, then play the intro over it.
-playJourney(reduceMotion, () => setupIntro(reduceMotion));
+const typographyReady = import('./kinetic.js');
+playJourney(reduceMotion, () => {
+  typographyReady.then(({ setupKineticTypography, revealHero }) => {
+    setupIntro(reduceMotion, revealHero);
+    setupKineticTypography(reduceMotion);
+  }).catch(() => setupIntro(reduceMotion));
+});

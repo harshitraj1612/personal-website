@@ -1,0 +1,22 @@
+:root { --speed:.75 }
+.anim-box { position:relative; --box-color:#ffadac }
+.anim-inner { opacity:0; transition:opacity calc(.55s / var(--speed)) cubic-bezier(.22,1,.36,1) }
+.anim-inner.layout { display:contents }
+.anim-inner.layout > * { opacity:0; transition:opacity calc(.55s / var(--speed)) cubic-bezier(.22,1,.36,1) }
+.anim-box:is(.state-text-in,.state-done) > .anim-inner,
+.anim-box:is(.state-text-in,.state-done) > .anim-inner.layout > * { opacity:1 }
+.hero h1 > .anim-box:not(.state-text-in,.state-done):before { opacity:0; transition:none }
+.char-text { display:inline }
+.char-word { display:inline-block; white-space:nowrap }
+.char { transition:color .3s ease,text-shadow .3s ease; display:inline-block; opacity:0; transform:translateY(10px) scale(.88); filter:blur(2px) }
+.char.flash { color:var(--box-color); text-shadow:0 0 12px var(--box-color) }
+.wf-frame { position:absolute; inset:-6px -8px; pointer-events:none; border:1.5px solid var(--box-color); background:color-mix(in srgb,var(--box-color) 7%,transparent); transform-origin:top left; transform:scale(.02); opacity:0; z-index:15 }
+.wf-frame .handle { position:absolute; width:7px; height:7px; background:#030815; border:1.5px solid var(--box-color) }
+.wf-frame .h-tl{top:-4px;left:-4px}.wf-frame .h-tr{top:-4px;right:-4px}.wf-frame .h-bl{bottom:-4px;left:-4px}.wf-frame .h-br{bottom:-4px;right:-4px}
+.wf-cursor { position:absolute; top:-6px; left:-8px; pointer-events:none; z-index:20; opacity:0; color:var(--box-color); filter:drop-shadow(0 0 8px var(--box-color)) }
+.wf-cursor-tag { position:absolute; left:14px; top:14px; font:500 9px 'DM Mono',monospace; letter-spacing:.06em; padding:2px 6px; border-radius:999px; background:var(--box-color); color:#030815; white-space:nowrap }
+.wf-cursor.tag-inward .wf-cursor-tag{left:auto;right:2px}
+/* Focus reveals controls immediately through the controller's focusin handler. */
+@media(prefers-reduced-motion:reduce){.anim-inner,.anim-inner.layout>*,.char{opacity:1!important;filter:none!important;transform:none!important;transition:none!important}.wf-frame,.wf-cursor{display:none!important}}
+
+.project.anim-box:not(.state-done) { overflow:visible }

@@ -1,6 +1,6 @@
 import { formText } from '../public/astronomy/fall.js';
 
-export function setupIntro(reducedMotion) {
+export function setupIntro(reducedMotion, revealText = formText) {
   const root = document.documentElement;
   const header = document.querySelector('.top');
   const control = document.querySelector('#intro-control');
@@ -26,7 +26,7 @@ export function setupIntro(reducedMotion) {
   function start(restored) {
     label.textContent = 'Skip intro';
     root.classList.add('intro-revealing');
-    stop = formText(hero, '.eyebrow, .hello, h1 > span, .role, .button, .stat strong, .stat > span', {
+    stop = revealText(hero, '.eyebrow, .hello, h1 > span, .role, .button, .stat strong, .stat > span', {
       hero: true, header, restored,
       done() {
         root.classList.remove('intro-revealing');
@@ -37,11 +37,8 @@ export function setupIntro(reducedMotion) {
   control.hidden = reducedMotion.matches || !window.IntersectionObserver;
   if (root.classList.contains('intro-pending')) {
     if (saved.home !== true) start(saved.home);
-    for (const section of sections) {
-      const restored = saved[section.id || 'footer'];
-      if (section === hero || restored === true) continue;
-      formText(section, 'h2, h3, p, .label, .tags > span, .project-link, small, .socials a, footer > *', { header, restored });
-    }
+    // Secondary sections use the lighter scroll typography system. Keep the
+    // homepage reveal coordinated with the opening sequence.
     root.classList.remove('intro-pending');
     clearTimeout(window.introFallback);
   }

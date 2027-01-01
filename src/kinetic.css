@@ -1,0 +1,31 @@
+/* Motion lives below the hero; the opening sequence and sky keep their styles. */
+.kinetic-enabled main section:not(.hero) { transform:none; transition:none }
+:is(.about-copy h3,.netra-copy h3,#work .project h3,.skills-grid h3,.milestone-list h3,.contact-title) {
+  font-family:var(--display); font-style:italic; font-weight:600;
+  letter-spacing:-.025em;
+}
+.kinetic-enabled :is(#work,#skills,#achievements) { position:relative; isolation:isolate }
+.section-outline {
+  position:absolute; top:clamp(32px,6vw,90px); right:clamp(0px,3vw,45px); z-index:0;
+  color:transparent; -webkit-text-stroke:1px #ffadac38;
+  font:italic 700 clamp(110px,19vw,270px)/1 var(--display);
+  letter-spacing:-.07em; pointer-events:none; user-select:none;
+}
+.kinetic-enabled :is(#work,#skills,#achievements) > :not(.section-outline) { position:relative; z-index:1 }
+.skills-marquee {
+  overflow:hidden; width:100%; margin:2px 0 clamp(22px,3vw,38px);
+  border-block:1px solid var(--line); color:var(--secondary);
+  font:500 clamp(12px,1vw,15px)/1.5 var(--mono); letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.skills-marquee-track { display:flex; width:max-content; align-items:center; transform:translateZ(0) }
+.skills-marquee-group { display:flex; flex:none; align-items:center; gap:clamp(20px,3vw,48px); padding:13px clamp(20px,3vw,48px) 13px 0; white-space:nowrap }
+.skills-marquee-item:after { content:'✦'; display:inline-block; margin-left:clamp(20px,3vw,48px); color:var(--red-light); font-size:.7em }
+@media(max-width:760px) {
+  .section-outline { font-size:clamp(86px,23vw,160px); opacity:.65; right:8px }
+  .skills-marquee { font-size:11px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .skills-marquee { overflow-x:auto }
+  .skills-marquee-group[aria-hidden="true"] { display:none }
+}
